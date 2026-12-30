@@ -1,0 +1,86 @@
+services:
+  prometheus:
+    volumes:
+      - ./observability/prometheus/desktop.yml:/etc/prometheus/optional/desktop.yml:ro
+  node-exporter:
+    mem_limit: 128m
+    cpus: 2.0
+    image: prom/node-exporter:v1.9.0
+    restart: unless-stopped
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    networks: [ai_local]
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - desktop_metrics:/textfile:ro
+    command:
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --no-collector.filesystem
+      - --collector.textfile.directory=/textfile
+  cadvisor:
+    mem_limit: 256m
+    cpus: 1.0
+    image: gcr.io/cadvisor/cadvisor:v0.51.0
+    restart: unless-stopped
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    networks: [ai_local]
+    cgroup: host
+    volumes:
+      - /sys:/sys:ro
+    command: ["--housekeeping_interval=15s", "--store_container_labels=false"]
+  # Docker Desktop does not expose /dev/kmsg to cAdvisor. Read OOM events
+  # directly from cgroup v2 without granting access to the Docker socket.
+  desktop-cgroups:
+    # The short per-container scan needs headroom even at low average CPU.
+    mem_limit: 128m
+    cpus: 2.0
+    image: gcr.io/cadvisor/cadvisor:v0.51.0
+    restart: unless-stopped
+    network_mode: none
+    cgroup: host
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+      - desktop_metrics:/textfile
+      - /proc/1/net/dev:/host-net-dev:ro
+    entrypoint: ["/bin/sh", "-ec"]
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          test -s /textfile/cgroups.prom &&
+          test "$$(( $$(date +%s) - $$(stat -c %Y /textfile/cgroups.prom) ))" -lt 45
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    command:
+      - |
+        while true; do
+          {
+            echo '# TYPE desktop_host_receive_bytes_total counter'
+            echo '# TYPE desktop_host_transmit_bytes_total counter'
+            awk -F '[: ]+' '/^ *eth[0-9]+:/ {
+              sub(/^ +/, "")
+              printf "desktop_host_receive_bytes_total{device=\"%s\"} %s\n", $$1, $$2
+              printf "desktop_host_transmit_bytes_total{device=\"%s\"} %s\n", $$1, $$10
+            }' /host-net-dev
+            echo '# TYPE desktop_container_oom_kills_total counter'
+            for file in /sys/fs/cgroup/docker/*/memory.events.local; do
+              [ -r "$$file" ] || continue
+              id=$$(basename "$$(dirname "$$file")")
+              [ "$${#id}" = 64 ] || continue
+              awk -v name="$$id" '$$1=="oom_kill" {printf "desktop_container_oom_kills_total{name=\"%s\"} %s\n", substr(name,1,12), $$2}' "$$file" || continue
+            done
+            echo "desktop_cgroups_sample_timestamp_seconds $$(date +%s)"
+          } > /textfile/cgroups.tmp
+          mv /textfile/cgroups.tmp /textfile/cgroups.prom
+          sleep 10
+        done
+
+volumes:
+  desktop_metrics:

@@ -1,0 +1,3 @@
+Authorization: "Bearer replace-me"
+langfuse-project-id: "replace-me"
+x-langfuse-ingestion-version: "4"

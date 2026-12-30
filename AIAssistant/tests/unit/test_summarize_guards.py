@@ -1,0 +1,51 @@
+"""Conversation history limits apply even with very large untrusted messages."""
+import unittest
+
+from ai_assistant.domain.memory import summarize_messages
+
+
+def _history(count: int, size: int = 500, role: str = "assistant") -> list[dict]:
+    return [{"role": role, "content": "x" * size} for _ in range(count)]
+
+
+class WideHistoryTests(unittest.TestCase):
+    def test_a_history_without_a_user_turn_keeps_system_and_recency(self):
+        """No user slot to fill, but the middle summary still appears and the
+        total still fits the budget."""
+        messages = [{"role": "system", "content": "sys"}, *_history(24)]
+        result = summarize_messages(messages)
+        roles = [m["role"] for m in result]
+        self.assertIn("system", roles)
+        self.assertTrue(any("Tom tat" in m.get("content", "") for m in result))
+        total = sum(len(m.get("content", "")) for m in result)
+        self.assertLessEqual(total, 11000)
+
+    def test_a_short_history_passes_through(self):
+        messages = [{"role": "user", "content": "hi"}]
+        self.assertEqual(summarize_messages(messages), messages)
+
+    def test_an_unshrinkable_anchor_keeps_the_total_over_budget(self):
+        """With no system/user turn, the middle summary lands at index 0 —
+        which the shrink loop never touches — so the loop trims every recent
+        turn and still exits over budget instead of looping forever."""
+        result = summarize_messages(_history(60))
+        self.assertEqual(result[0]["role"], "system")
+        self.assertIn("Tom tat", result[0]["content"])
+        total = sum(len(m.get("content", "")) for m in result)
+        self.assertGreater(total, 11000)
+
+
+    def test_summarize_messages_protects_active_task_over_older_turn(self):
+        messages = [
+            {"role": "system", "content": "sys"},
+            {"role": "user", "content": "old question"},
+            {"role": "assistant", "content": "old answer"},
+            {"role": "user", "content": "current question"},
+            *_history(25, size=200),
+        ]
+        result = summarize_messages(messages, protected_task="current question")
+        self.assertEqual(result[1], {"role": "user", "content": "current question"})
+
+
+if __name__ == "__main__":
+    unittest.main()

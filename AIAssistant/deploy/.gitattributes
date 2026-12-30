@@ -1,0 +1,3 @@
+# The GPU Compose tag and the runtime marker use the lock's byte digest.
+*.lock text eol=lf
+*.yaml text eol=lf

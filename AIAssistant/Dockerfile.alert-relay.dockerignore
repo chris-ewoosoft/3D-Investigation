@@ -1,0 +1,13 @@
+**
+!requirements-docker.lock
+!src/ai_assistant/__init__.py
+!src/ai_assistant/settings.py
+!src/ai_assistant/domain/__init__.py
+!src/ai_assistant/domain/parallel.py
+!src/ai_assistant/domain/notifications.py
+!src/ai_assistant/domain/slack.py
+!src/ai_assistant/adapters/__init__.py
+!src/ai_assistant/adapters/alert_snapshot.py
+!src/ai_assistant/adapters/slack.py
+!src/ai_assistant/bootstrap/__init__.py
+!src/ai_assistant/bootstrap/alert_relay.py

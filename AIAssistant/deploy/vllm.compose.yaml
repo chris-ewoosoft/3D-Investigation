@@ -1,0 +1,65 @@
+name: qt-local-gpu
+services:
+  inference:
+    image: qt-ai-vllm:0.36.0-89c2a63da224
+    entrypoint: ["python", "-m", "vllm.entrypoints.cli.main", "serve"]
+    pull_policy: never
+    ports:
+      - "127.0.0.1:4403:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    environment:
+      VLLM_API_KEY: ${LOCAL_ENGINE_KEY:?Missing engine key}
+      HF_HUB_OFFLINE: "1"
+      VLLM_NO_USAGE_STATS: "1"
+      DO_NOT_TRACK: "1"
+      OMP_NUM_THREADS: "2"
+      VLLM_WORKER_MULTIPROC_METHOD: spawn
+      VLLM_LOGGING_LEVEL: WARNING
+      VLLM_USE_FLASHINFER_SAMPLER: "0"
+      MAX_JOBS: "2"
+      PYTHONPATH: /opt/site
+      CUDA_HOME: /opt/site/nvidia/cu13
+      PATH: /opt/site/bin:/opt/site/nvidia/cu13/bin:/usr/local/bin:/usr/bin:/bin
+    volumes:
+      - "${GPU_MODEL:?Missing qualified model}:/model:ro"
+      - ../Models/.local-runtime/vllm-0.36.0/site:/runtime/site:ro
+      - linux-packages:/opt/site:ro
+      - compiled-kernels:/root/.cache
+      - triton-kernels:/root/.triton
+    shm_size: 1gb
+    security_opt:
+      - no-new-privileges:true
+    command:
+      - /model
+      - --served-model-name
+      - qt-gpu
+      - --gpu-memory-utilization
+      - "${GPU_FRACTION:?Missing measured GPU fraction}"
+      - --max-model-len
+      - "8192"
+      - --max-num-seqs
+      - "1"
+      - --enforce-eager
+      # The pinned 0.36.0 parser defaults enable_log_requests to false.
+      - --limit-mm-per-prompt
+      - '{"image":1,"video":0}'
+      - --mm-processor-kwargs
+      - '{"size":{"longest_edge":262144,"shortest_edge":65536}}'
+      - --default-chat-template-kwargs
+      - '{"enable_thinking":false}'
+volumes:
+  compiled-kernels:
+    external: true
+    name: qt-ai-kernels-89c2a63da224
+  triton-kernels:
+    external: true
+    name: qt-ai-triton-89c2a63da224
+  linux-packages:
+    external: true
+    name: qt-ai-site-89c2a63da224

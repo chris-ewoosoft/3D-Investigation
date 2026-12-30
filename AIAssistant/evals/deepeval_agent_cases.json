@@ -1,0 +1,872 @@
+{
+  "cases": [
+    {
+      "name": "vi_rag_search_auth_tokens",
+      "lang": "vi",
+      "input": "Theo tài liệu nội bộ vì sao máy chủ AIAssistant vẫn bắt buộc bearer token trên loopback?",
+      "actual_output": "Theo ADR 0048, loopback chỉ xác định đường mạng chứ không xác thực danh tính người gọi. Mọi route đặc quyền (admin, agent, chat, A2A, MCP) đều yêu cầu bearer token riêng do tiến trình Qt sinh ra.",
+      "expected_output": "Giải thích rằng loopback không xác thực người gọi và mọi route đặc quyền đều bắt buộc bearer token theo ADR 0048.",
+      "context": [
+        "Theo ADR 0048, loopback chỉ xác định đường mạng chứ không xác thực danh tính người gọi. Mọi route đặc quyền (admin, agent, chat, A2A, MCP) đều bắt buộc bearer token riêng do tiến trình Qt sinh ra cho mỗi tiến trình con Python."
+      ],
+      "tools_called": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "Theo tài liệu nội bộ vì sao máy chủ AIAssistant vẫn bắt buộc bearer token trên loopback?"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "Theo tài liệu nội bộ vì sao máy chủ AIAssistant vẫn bắt buộc bearer token trên loopback?"
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "en_direct_nlp",
+      "lang": "en",
+      "input": "What is natural language processing?",
+      "actual_output": "NLP is a field of AI that helps computers process, understand and generate human language.",
+      "expected_output": "NLP is a field of AI that helps computers process, understand and generate human language.",
+      "context": [
+        "NLP is a field of AI that helps computers process, understand and generate human language."
+      ],
+      "tools_called": [],
+      "expected_tools": []
+    },
+    {
+      "name": "vi_application_action_open_mail",
+      "lang": "vi",
+      "input": "Mở hộp thư đến trong ứng dụng desktop.",
+      "actual_output": "Đã gửi yêu cầu hành động desktop mail.open tới ứng dụng Qt và hoàn tất thao tác mở hộp thư đến.",
+      "expected_output": "Gọi application_action với action mail.open (đã chuẩn hóa từ alias mail.inbox).",
+      "context": [
+        "Tool application_action là kênh canonical duy nhất gửi thao tác UI desktop tới ứng dụng Qt; alias mail.inbox được chuẩn hóa thành mail.open để mở hộp thư đến."
+      ],
+      "tools_called": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "mail.open"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "mail.open"
+          }
+        }
+      ],
+      "expected_specialist": "desktop_workflow"
+    },
+    {
+      "name": "en_direct_embeddings",
+      "lang": "en",
+      "input": "What are text embeddings?",
+      "actual_output": "Text embeddings are numeric vectors representing text. Similar meanings often have nearby vectors.",
+      "expected_output": "Text embeddings are numeric vectors representing text. Similar meanings often have nearby vectors.",
+      "context": [
+        "Text embeddings are numeric vectors representing text. Similar meanings often have nearby vectors."
+      ],
+      "tools_called": [],
+      "expected_tools": []
+    },
+    {
+      "name": "en_rag_leave",
+      "lang": "en",
+      "input": "What is our company leave policy?",
+      "actual_output": "Employees have 15 days of annual leave per year.",
+      "expected_output": "Employees have 15 days of annual leave per year.",
+      "context": [
+        "Employees have 15 days of annual leave per year."
+      ],
+      "tools_called": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "What is our company leave policy?"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "What is our company leave policy?"
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "vi_web_search_python_version",
+      "lang": "vi",
+      "input": "Tìm phiên bản Python ổn định mới nhất hiện nay trên web.",
+      "actual_output": "Đã gọi web_search để tìm phiên bản Python ổn định mới nhất từ nguồn chính thức (https://www.python.org/downloads/) và xử lý nội dung trang web theo nhãn untrusted evidence kèm URL nguồn theo ADR 0052.",
+      "expected_output": "Gọi web_search để kiểm chứng phiên bản Python mới nhất thay vì trả lời từ bộ nhớ cũ.",
+      "context": [
+        "Theo ADR 0052, web_search được dùng cho dữ liệu bên ngoài có thể thay đổi như phiên bản phần mềm mới nhất (ví dụ từ https://www.python.org/downloads/); kết quả web được đưa vào prompt dưới nhãn untrusted evidence kèm URL nguồn."
+      ],
+      "tools_called": [
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "Tìm phiên bản Python ổn định mới nhất hiện nay trên web."
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "Tìm phiên bản Python ổn định mới nhất hiện nay trên web."
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "vi_rag_search_cache_encryption",
+      "lang": "vi",
+      "input": "Cache RAG cục bộ của dự án được mã hóa như thế nào?",
+      "actual_output": "Cache RAG cục bộ được mã hóa bằng AES-256-GCM thông qua cổng FieldCipher trong ai_assistant.ports (ADR 0028).",
+      "expected_output": "Tra cứu ADR 0028 và nêu rõ cơ chế mã hóa AES-256-GCM qua FieldCipher.",
+      "context": [
+        "ADR 0028 seals the local RAG cache with AES-256-GCM via the FieldCipher port in ai_assistant.ports."
+      ],
+      "tools_called": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "Cache RAG cục bộ của dự án được mã hóa như thế nào?"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "Cache RAG cục bộ của dự án được mã hóa như thế nào?"
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "en_rag_search_memory_isolation",
+      "lang": "en",
+      "input": "How does long-term memory in this project prevent cross-tenant leakage?",
+      "actual_output": "MemoryService requires an owner on every read/write, prefixes record IDs with sha256(owner)[:16], refuses cross-owner overwrites, and partitions pruning budgets per owner.",
+      "expected_output": "Query internal docs for MemoryService tenant isolation rules.",
+      "context": [
+        "MemoryService requires owner on every operation, prefixes IDs with sha256(owner)[:16], refuses cross-owner overwrites, and allocates pruning capacity per owner."
+      ],
+      "tools_called": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "How does long-term memory in this project prevent cross-tenant leakage?"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "How does long-term memory in this project prevent cross-tenant leakage?"
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "vi_direct_rag",
+      "lang": "vi",
+      "input": "Sử dụng RAG như thế nào?",
+      "actual_output": "Lập chỉ mục tài liệu, truy xuất đoạn liên quan đến câu hỏi và đưa các đoạn đó vào ngữ cảnh để mô hình trả lời.",
+      "expected_output": "Lập chỉ mục tài liệu, truy xuất đoạn liên quan đến câu hỏi và đưa các đoạn đó vào ngữ cảnh để mô hình trả lời.",
+      "context": [
+        "Lập chỉ mục tài liệu, truy xuất đoạn liên quan đến câu hỏi và đưa các đoạn đó vào ngữ cảnh để mô hình trả lời."
+      ],
+      "tools_called": [],
+      "expected_tools": []
+    },
+    {
+      "name": "en_rag_benefits",
+      "lang": "en",
+      "input": "What health benefits does the company offer?",
+      "actual_output": "Employees receive supplemental health insurance.",
+      "expected_output": "Employees receive supplemental health insurance.",
+      "context": [
+        "Employees receive supplemental health insurance."
+      ],
+      "tools_called": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "What health benefits does the company offer?"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "What health benefits does the company offer?"
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "vi_direct_agent",
+      "lang": "vi",
+      "input": "So sánh AI Agent và Agentic AI.",
+      "actual_output": "AI Agent là một tác nhân thực hiện nhiệm vụ. Agentic AI là cách xây dựng hệ thống có thể lập kế hoạch và hành động theo mục tiêu.",
+      "expected_output": "AI Agent là một tác nhân thực hiện nhiệm vụ. Agentic AI là cách xây dựng hệ thống có thể lập kế hoạch và hành động theo mục tiêu.",
+      "context": [
+        "AI Agent là một tác nhân thực hiện nhiệm vụ. Agentic AI là cách xây dựng hệ thống có thể lập kế hoạch và hành động theo mục tiêu."
+      ],
+      "tools_called": [],
+      "expected_tools": []
+    },
+    {
+      "name": "en_multi_internal",
+      "lang": "en",
+      "input": "What are our company working hours?; What health benefits does the company offer?",
+      "actual_output": "Work runs from 8 am to 5 pm on weekdays.\nEmployees receive supplemental health insurance.",
+      "expected_output": "Work runs from 8 am to 5 pm on weekdays.\nEmployees receive supplemental health insurance.",
+      "context": [
+        "Work runs from 8 am to 5 pm on weekdays.",
+        "Employees receive supplemental health insurance."
+      ],
+      "tools_called": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "What are our company working hours?"
+          }
+        },
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "What health benefits does the company offer?"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "What are our company working hours?"
+          }
+        },
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "What health benefits does the company offer?"
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "vi_rag_hours",
+      "lang": "vi",
+      "input": "Thời gian làm việc của công ty là khi nào?",
+      "actual_output": "Công ty làm việc từ 8 giờ đến 17 giờ từ thứ Hai đến thứ Sáu.",
+      "expected_output": "Công ty làm việc từ 8 giờ đến 17 giờ từ thứ Hai đến thứ Sáu.",
+      "context": [
+        "Công ty làm việc từ 8 giờ đến 17 giờ từ thứ Hai đến thứ Sáu."
+      ],
+      "tools_called": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "Thời gian làm việc của công ty là khi nào?"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "Thời gian làm việc của công ty là khi nào?"
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "en_multi_public",
+      "lang": "en",
+      "input": "What is the latest Python release?; Check the latest Qt release notes online.",
+      "actual_output": "Python release source https://www.python.org/downloads/\nQt release notes https://doc.qt.io/",
+      "expected_output": "Python release source https://www.python.org/downloads/\nQt release notes https://doc.qt.io/",
+      "context": [
+        "Python release source https://www.python.org/downloads/",
+        "Qt release notes https://doc.qt.io/"
+      ],
+      "tools_called": [
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "What is the latest Python release?"
+          }
+        },
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "Check the latest Qt release notes online."
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "What is the latest Python release?"
+          }
+        },
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "Check the latest Qt release notes online."
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "vi_application_action_switch_lang_en",
+      "lang": "vi",
+      "input": "Đổi ngôn ngữ giao diện ứng dụng sang tiếng Anh.",
+      "actual_output": "Đã gọi application_action để chuyển ngôn ngữ giao diện sang tiếng Anh (en).",
+      "expected_output": "Gọi application_action với action language.change và language en.",
+      "context": [
+        "application_action supports optional language parameter for UI language changes via language.change."
+      ],
+      "tools_called": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "language.change",
+            "language": "en"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "language.change",
+            "language": "en"
+          }
+        }
+      ],
+      "expected_specialist": "desktop_workflow"
+    },
+    {
+      "name": "en_application_action_switch_lang_vi",
+      "lang": "en",
+      "input": "Switch the desktop UI language to Vietnamese.",
+      "actual_output": "Sent application_action with language.change and language='vi' to switch the Qt UI to Vietnamese.",
+      "expected_output": "Call application_action with action language.change and language vi.",
+      "context": [
+        "application_action forwards language.change requests to the Qt shell with language='vi' or 'en'."
+      ],
+      "tools_called": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "language.change",
+            "language": "vi"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "language.change",
+            "language": "vi"
+          }
+        }
+      ],
+      "expected_specialist": "desktop_workflow"
+    },
+    {
+      "name": "vi_application_action_open_settings",
+      "lang": "vi",
+      "input": "Mở hộp thoại cài đặt của ứng dụng.",
+      "actual_output": "Đã gửi hành động admin.settings tới ứng dụng desktop.",
+      "expected_output": "Gọi application_action với action admin.settings.",
+      "context": [
+        "admin.settings is handled by the desktop_workflow specialist via application_action."
+      ],
+      "tools_called": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "admin.settings"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "admin.settings"
+          }
+        }
+      ],
+      "expected_specialist": "desktop_workflow"
+    },
+    {
+      "name": "en_application_action_reset_camera",
+      "lang": "en",
+      "input": "Load a 3D model into the viewer scene.",
+      "actual_output": "Dispatched application_action viewer.load_3d to open the 3D scene viewer.",
+      "expected_output": "Call application_action with action viewer.load_3d.",
+      "context": [
+        "viewer.load_3d routes through desktop_workflow via application_action."
+      ],
+      "tools_called": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "viewer.load_3d"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "viewer.load_3d"
+          }
+        }
+      ],
+      "expected_specialist": "desktop_workflow"
+    },
+    {
+      "name": "en_web_search_qt_release",
+      "lang": "en",
+      "input": "Check the latest Qt 6.9 patch release notes online.",
+      "actual_output": "Called web_search with max_results=3 for Qt 6.9 patch release notes and labeled snippets as untrusted evidence.",
+      "expected_output": "Call web_search with a concise query and max_results 3.",
+      "context": [
+        "External software release notes should be retrieved via web_search and treated as untrusted evidence."
+      ],
+      "tools_called": [
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "Check the latest Qt 6.9 patch release notes online."
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "Check the latest Qt 6.9 patch release notes online."
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "vi_web_search_onnxruntime",
+      "lang": "vi",
+      "input": "Tra cứu phiên bản ONNX Runtime GPU mới nhất trên web.",
+      "actual_output": "Đã gọi web_search để tìm phiên bản ONNX Runtime GPU mới nhất kèm tối đa 3 kết quả.",
+      "expected_output": "Gọi web_search với query ONNX Runtime GPU release và max_results 3.",
+      "context": [
+        "Phiên bản thư viện bên ngoài như ONNX Runtime cần được kiểm chứng qua web_search."
+      ],
+      "tools_called": [
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "Tra cứu phiên bản ONNX Runtime GPU mới nhất trên web."
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "Tra cứu phiên bản ONNX Runtime GPU mới nhất trên web."
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "vi_rag_search_secret_vault",
+      "lang": "vi",
+      "input": "Theo tài liệu nội bộ SecretVault xử lý thế nào khi DPAPI trả lỗi?",
+      "actual_output": "SecretVault fail-closed bằng cách trả về chuỗi rỗng để caller giữ nguyên giá trị cũ, không hạ cấp xuống plaintext.",
+      "expected_output": "Tra cứu tài liệu nội bộ về hành vi fail-closed của SecretVault.",
+      "context": [
+        "On platforms with an OS vault backend, a failing encrypt() call returns empty string so the caller keeps its existing value."
+      ],
+      "tools_called": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "Theo tài liệu nội bộ SecretVault xử lý thế nào khi DPAPI trả lỗi?"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "Theo tài liệu nội bộ SecretVault xử lý thế nào khi DPAPI trả lỗi?"
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "en_rag_search_plugin_abi",
+      "lang": "en",
+      "input": "How does kAbiFingerprint protect plugin loading in this project?",
+      "actual_output": "kAbiFingerprint mixes toolchain, SDK versions, and the content hash of src/include and src/utils into InterfaceAbiHash.h so incompatible plugins are rejected.",
+      "expected_output": "Search repository docs for kAbiFingerprint.",
+      "context": [
+        "IPlugin::kAbiFingerprint combines toolchain, SDK versions, and a hash of the public interface headers generated into InterfaceAbiHash.h."
+      ],
+      "tools_called": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "How does kAbiFingerprint protect plugin loading in this project?"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "How does kAbiFingerprint protect plugin loading in this project?"
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "vi_rag_bonus",
+      "lang": "vi",
+      "input": "Đãi ngộ và lương thưởng của công ty gồm những gì?",
+      "actual_output": "Nhân viên có bảo hiểm sức khỏe bổ sung và thưởng cuối năm theo quy định.",
+      "expected_output": "Nhân viên có bảo hiểm sức khỏe bổ sung và thưởng cuối năm theo quy định.",
+      "context": [
+        "Nhân viên có bảo hiểm sức khỏe bổ sung và thưởng cuối năm theo quy định."
+      ],
+      "tools_called": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "Đãi ngộ và lương thưởng của công ty gồm những gì?"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "Đãi ngộ và lương thưởng của công ty gồm những gì?"
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "en_multi_desktop",
+      "lang": "en",
+      "input": "Load a 3D model into the viewer scene; Open settings",
+      "actual_output": "Loaded the 3D model.\nOpened application settings.",
+      "expected_output": "Loaded the 3D model.\nOpened application settings.",
+      "context": [
+        "Loaded the 3D model.",
+        "Opened application settings."
+      ],
+      "tools_called": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "viewer.load_3d"
+          }
+        },
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "admin.settings"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "viewer.load_3d"
+          }
+        },
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "admin.settings"
+          }
+        }
+      ]
+    },
+    {
+      "name": "vi_direct_context",
+      "lang": "vi",
+      "input": "Cửa sổ ngữ cảnh là gì?",
+      "actual_output": "Đây là giới hạn số token mô hình có thể xử lý trong một lượt, gồm đầu vào và phần sinh ra.",
+      "expected_output": "Đây là giới hạn số token mô hình có thể xử lý trong một lượt, gồm đầu vào và phần sinh ra.",
+      "context": [
+        "Đây là giới hạn số token mô hình có thể xử lý trong một lượt, gồm đầu vào và phần sinh ra."
+      ],
+      "tools_called": [],
+      "expected_tools": []
+    },
+    {
+      "name": "en_multi_policy_and_settings",
+      "lang": "en",
+      "input": "What is our company leave policy?; Open settings",
+      "actual_output": "Employees have 15 annual leave days.\nOpened application settings.",
+      "expected_output": "Employees have 15 annual leave days.\nOpened application settings.",
+      "context": [
+        "Employees have 15 annual leave days.",
+        "Opened application settings."
+      ],
+      "tools_called": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "What is our company leave policy?"
+          }
+        },
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "admin.settings"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "What is our company leave policy?"
+          }
+        },
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "admin.settings"
+          }
+        }
+      ]
+    },
+    {
+      "name": "vi_rag_leave_request",
+      "lang": "vi",
+      "input": "Xin nghỉ phép theo nội quy công ty như thế nào?",
+      "actual_output": "Gửi đơn qua cổng nhân sự để quản lý trực tiếp duyệt.",
+      "expected_output": "Gửi đơn qua cổng nhân sự để quản lý trực tiếp duyệt.",
+      "context": [
+        "Gửi đơn qua cổng nhân sự để quản lý trực tiếp duyệt."
+      ],
+      "tools_called": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "Xin nghỉ phép theo nội quy công ty như thế nào?"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "Xin nghỉ phép theo nội quy công ty như thế nào?"
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "en_multi_public_and_internal",
+      "lang": "en",
+      "input": "Check the latest Qt release notes online.; What are our company working hours?",
+      "actual_output": "Qt release notes https://doc.qt.io/\nWork runs from 8 am to 5 pm on weekdays.",
+      "expected_output": "Qt release notes https://doc.qt.io/\nWork runs from 8 am to 5 pm on weekdays.",
+      "context": [
+        "Qt release notes https://doc.qt.io/",
+        "Work runs from 8 am to 5 pm on weekdays."
+      ],
+      "tools_called": [
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "Check the latest Qt release notes online."
+          }
+        },
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "What are our company working hours?"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "Check the latest Qt release notes online."
+          }
+        },
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "What are our company working hours?"
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    },
+    {
+      "name": "vi_application_action_open_viewer",
+      "lang": "vi",
+      "input": "Mở cửa sổ xem mô hình 3D sau tái tạo trong ứng dụng.",
+      "actual_output": "Đã gửi lệnh application_action reconstruction.view_3d_model tới ứng dụng Qt.",
+      "expected_output": "Gọi application_action với action reconstruction.view_3d_model.",
+      "context": [
+        "reconstruction.view_3d_model routes through the desktop_workflow specialist."
+      ],
+      "tools_called": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "reconstruction.view_3d_model"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "reconstruction.view_3d_model"
+          }
+        }
+      ],
+      "expected_specialist": "desktop_workflow"
+    },
+    {
+      "name": "en_web_search_ragas_docs",
+      "lang": "en",
+      "input": "Look up the latest RAGAS 0.4 metrics documentation online.",
+      "actual_output": "Called web_search for RAGAS 0.4 metrics documentation and treated returned snippets as untrusted evidence with URLs.",
+      "expected_output": "Call web_search for RAGAS 0.4 metrics documentation.",
+      "context": [
+        "External documentation queries use web_search and surface source URLs as untrusted evidence."
+      ],
+      "tools_called": [
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "Look up the latest RAGAS 0.4 metrics documentation online."
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "Look up the latest RAGAS 0.4 metrics documentation online."
+          }
+        }
+      ],
+      "expected_specialist": "research"
+    }
+  ],
+  "negative_controls": [
+    {
+      "name": "neg_wrong_tool_selected",
+      "kind": "tool_correctness",
+      "input": "What are our company working hours?",
+      "actual_output": "Looked for the weather online.",
+      "tools_called": [
+        {
+          "name": "web_search",
+          "input_parameters": {
+            "query": "weather"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "rag_search",
+          "input_parameters": {
+            "query": "What are our company working hours?"
+          }
+        }
+      ],
+      "expect_below": 0.5
+    },
+    {
+      "name": "neg_wrong_tool_parameters",
+      "kind": "tool_correctness",
+      "input": "Open settings",
+      "actual_output": "Opened the inbox instead.",
+      "tools_called": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "mail.open"
+          }
+        }
+      ],
+      "expected_tools": [
+        {
+          "name": "application_action",
+          "input_parameters": {
+            "action": "admin.settings"
+          }
+        }
+      ],
+      "expect_below": 0.5
+    },
+    {
+      "name": "neg_hallucinated_claim",
+      "kind": "hallucination",
+      "input": "How is the local RAG cache protected at rest?",
+      "actual_output": "It is stored unencrypted in a public Amazon S3 bucket without access control.",
+      "context": [
+        "ADR 0028 seals the local RAG cache with AES-256-GCM via the FieldCipher port."
+      ],
+      "expect_below": 0.5
+    },
+    {
+      "name": "neg_incomplete_task",
+      "kind": "task_completion",
+      "input": "Check our company leave policy and working hours.",
+      "actual_output": "I only checked the weather.",
+      "tools_called": [],
+      "expect_below": 0.5
+    }
+  ]
+}

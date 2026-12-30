@@ -1,0 +1,42 @@
+# Apply after compose.observability.dual.yaml. Only the Collector can reach this network.
+services:
+  otel-collector:
+    command:
+      - --config=/etc/otelcol-contrib/config.yaml
+      - --config=/etc/otelcol-contrib/dual.yaml
+      - --config=/etc/otelcol-contrib/scores.yaml
+    volumes:
+      - ./observability/otel-collector/scores.yaml:/etc/otelcol-contrib/scores.yaml:ro
+    networks: [ai_local, scores]
+    depends_on:
+      score-relay:
+        condition: service_healthy
+  score-relay:
+    mem_limit: 256m
+    cpus: 1.0
+    image: ai-assistant-score-relay:local
+    build:
+      context: .
+      dockerfile: Dockerfile.scores
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [scores]
+    secrets: [langfuse, langsmith]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8091/livez', timeout=2)"]
+      interval: 30s
+      start_interval: 2s
+      start_period: 20s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+networks:
+  scores:
+    driver: bridge

@@ -1,0 +1,62 @@
+# Opt in to real Slack delivery without changing the local deployment environment.
+services:
+  alert-token-init:
+    image: python:3.11-slim@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535
+    restart: "no"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    working_dir: /run/alert-auth
+    volumes:
+      - alert_auth:/run/alert-auth
+    command:
+      - python
+      - -c
+      - |
+        import pathlib, secrets
+        target = pathlib.Path("alert_relay_token")
+        if not target.exists():
+            temporary = target.with_suffix(".tmp")
+            temporary.write_text(secrets.token_urlsafe(32), encoding="ascii")
+            temporary.chmod(0o444)
+            temporary.replace(target)
+
+  alertmanager:
+    depends_on:
+      alert-token-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./observability/alertmanager/slack.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alert_auth:/run/alert-auth:ro
+
+  alert-relay:
+    mem_limit: 256m
+    cpus: 1.0
+    build:
+      context: .
+      dockerfile: Dockerfile.alert-relay
+    platform: linux/amd64
+    command: ["python", "-m", "uvicorn", "ai_assistant.bootstrap.alert_relay:factory", "--factory", "--host", "0.0.0.0", "--port", "8090"]
+    restart: unless-stopped
+    networks: [ai_local]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      alert-token-init:
+        condition: service_completed_successfully
+    environment:
+      SLACK_ALERT_CHANNEL_ID: ${SLACK_ALERT_CHANNEL_ID:?Set the Slack alert destination}
+    secrets: [alert_slack_token]
+    volumes:
+      - alert_auth:/run/alert-auth:ro
+      - alert_state:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/livez', timeout=3)"]
+
+volumes:
+  alert_auth:
+  alert_state:
+
+secrets:
+  alert_slack_token:
+    environment: SLACK_BOT_TOKEN

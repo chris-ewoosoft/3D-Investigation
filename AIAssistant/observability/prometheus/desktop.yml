@@ -1,0 +1,17 @@
+scrape_configs:
+  - job_name: node-exporter
+    static_configs:
+      - targets: ["node-exporter:9100"]
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
+    metric_relabel_configs:
+      # No Docker socket. Use the same 12-character ID as docker ps.
+      - source_labels: [id]
+        regex: '/docker/([0-9a-f]{12})[0-9a-f]{52}'
+        replacement: '$1'
+        target_label: name
+      # Without /dev/kmsg this counter stays zero even on an OOM.
+      - source_labels: [__name__]
+        regex: container_oom_events_total
+        action: drop

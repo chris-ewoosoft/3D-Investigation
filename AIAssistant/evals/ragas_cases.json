@@ -1,0 +1,480 @@
+{
+  "cases": [
+    {
+      "name": "vi_auth_loopback_tokens",
+      "lang": "vi",
+      "user_input": "Vì sao máy chủ AIAssistant vẫn yêu cầu token ngay cả trên loopback?",
+      "dense": [{"id": 0, "score": 0.94}, {"id": 1, "score": 0.85}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "Theo ADR 0048, loopback chỉ xác định đường mạng chứ không xác thực danh tính người gọi. Do đó mọi route đặc quyền gồm admin, agent, chat, A2A và MCP đều bắt buộc bearer token (AI_ADMIN_TOKEN, AI_AGENT_TOKEN, AI_A2A_TOKEN, AI_MCP_TOKEN).",
+        "Ứng dụng Qt sinh token 256-bit mới cho mỗi tiến trình con Python, truyền qua biến môi trường của tiến trình con và ký mọi request đặc quyền."
+      ],
+      "reference": "Loopback chỉ xác định đường mạng chứ không xác thực người gọi, nên AIAssistant bắt buộc bearer token (AI_ADMIN_TOKEN, AI_AGENT_TOKEN, AI_A2A_TOKEN, AI_MCP_TOKEN) cho mọi route đặc quyền. Ứng dụng Qt sinh token 256-bit cho mỗi tiến trình Python con và truyền qua biến môi trường.",
+      "response": "AIAssistant vẫn yêu cầu token trên loopback vì loopback chỉ xác định đường mạng chứ không xác thực danh tính người gọi (ADR 0048). Ứng dụng Qt sinh token 256-bit mới cho mỗi tiến trình Python con, truyền qua biến môi trường và dùng bearer token cho các route admin, agent, chat, A2A và MCP."
+    },
+    {
+      "name": "en_rag_cache_sealed",
+      "lang": "en",
+      "user_input": "How is the local RAG cache protected at rest in AIAssistant?",
+      "dense": [{"id": 0, "score": 0.92}, {"id": 1, "score": 0.82}],
+      "sparse": [1, 0],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "ADR 0028 seals the local RAG cache with the same AES-256-GCM field cipher used by the task store. The RAG layer reaches the cipher through the FieldCipher port in ai_assistant.ports without importing adapters.",
+        "If AI_STORAGE_KEY or AI_STORAGE_KEY_FILE is invalid or missing, startup fails closed instead of generating a replacement key that would make existing sealed state unreadable."
+      ],
+      "reference": "The local RAG cache is sealed at rest with AES-256-GCM through the FieldCipher port (ADR 0028), and startup fails closed if the configured storage key is malformed or missing.",
+      "response": "AIAssistant seals the local RAG cache at rest using AES-256-GCM via the FieldCipher port in ai_assistant.ports so the RAG layer never imports persistence adapters directly (ADR 0028). If AI_STORAGE_KEY or AI_STORAGE_KEY_FILE is missing or malformed, startup fails closed instead of silently replacing the key."
+    },
+    {
+      "name": "vi_approval_grant_single_use",
+      "lang": "vi",
+      "user_input": "Cơ chế phê duyệt HITL ngăn chặn việc dùng lại hoặc đổi tham số tool như thế nào?",
+      "dense": [{"id": 0, "score": 0.89}, {"id": 2, "score": 0.80}],
+      "sparse": [1, 0],
+      "reference_ids": [0, 1, 2],
+      "result_k": 3,
+      "retrieved_contexts": [
+        "ToolExecutionService là cổng thực thi duy nhất. Mọi tool ghi có requires_approval=True đều bị từ chối với lỗi approval_required nếu không có grant hợp lệ.",
+        "Mỗi approval grant chỉ dùng một lần (single-use) và gắn chặt với đúng tên tool cùng bộ tham số đã được duyệt; replay hoặc đổi tham số đều bị từ chối.",
+        "Khi hủy tác vụ, store gọi revoke_all() để vô hiệu hóa toàn bộ grant đang chờ."
+      ],
+      "reference": "Mỗi approval grant chỉ dùng một lần và gắn chặt với đúng tên tool cùng tham số đã duyệt tại ToolExecutionService; replay hoặc thay đổi tham số bị từ chối, và revoke_all() vô hiệu hóa grant khi hủy.",
+      "response": "Cơ chế phê duyệt ngăn chặn việc dùng lại hoặc đổi tham số tool bằng cách gắn mỗi approval grant dùng một lần (single-use) chặt chẽ với đúng tên tool và bộ tham số đã duyệt tại ToolExecutionService; mọi lượt gọi lại (replay) hoặc đổi tham số đều bị từ chối, và khi hủy tác vụ thì revoke_all() vô hiệu hóa toàn bộ grant đang chờ."
+    },
+    {
+      "name": "en_noise_filtered_by_threshold",
+      "lang": "en",
+      "user_input": "How does hybrid retrieval filter low-similarity dense noise?",
+      "dense": [{"id": 0, "score": 0.14}, {"id": 1, "score": 0.91}],
+      "sparse": [1, 2],
+      "reference_ids": [1, 2],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "hybrid_retrieve_scored keeps dense hits only when score is None or meets similarity_threshold (default 0.30), then fuses dense and sparse BM25 rankings using Reciprocal Rank Fusion (RRF) with weights 0.55 and 0.45.",
+        "BM25 sparse retrieval captures exact identifiers and Vietnamese/English terms even when dense similarity scores are low or unavailable."
+      ],
+      "reference": "Dense hits below similarity_threshold (0.30) are discarded before RRF fuses dense (weight 0.55) and BM25 sparse rankings (weight 0.45).",
+      "response": "Hybrid retrieval filters low-similarity dense noise because hybrid_retrieve_scored keeps dense hits only when their score is None or meets similarity_threshold (default 0.30), before fusing them with BM25 sparse rankings using RRF."
+    },
+    {
+      "name": "vi_memory_tenant_isolation",
+      "lang": "vi",
+      "user_input": "Bộ nhớ dài hạn (long-term memory) cô lập dữ liệu giữa các tenant bằng cách nào?",
+      "dense": [{"id": 0, "score": 0.93}, {"id": 1, "score": 0.77}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "MemoryService yêu cầu tham số owner cho mọi thao tác đọc/ghi: các route loopback cục bộ dùng DEFAULT_MEMORY_OWNER còn A2A dùng tenant của task.",
+        "ID bản ghi mang tiền tố sha256(owner)[:16], store từ chối ghi đè chéo owner, và giới hạn dung lượng được phân bổ đều theo từng owner khi prune."
+      ],
+      "reference": "MemoryService gắn owner cho mọi thao tác đọc/ghi, gắn tiền tố sha256(owner)[:16] vào ID bản ghi, từ chối ghi đè chéo owner và phân bổ ngân sách lưu trữ theo từng owner.",
+      "response": "Bộ nhớ dài hạn (long-term memory) cô lập dữ liệu giữa các tenant bằng cách bắt buộc tham số owner cho mọi thao tác đọc/ghi của MemoryService (loopback dùng DEFAULT_MEMORY_OWNER, A2A dùng tenant của task), gắn tiền tố sha256(owner)[:16] vào ID bản ghi, từ chối ghi đè chéo owner và chia đều ngân sách dung lượng theo từng owner khi prune."
+    },
+    {
+      "name": "en_web_search_untrusted_boundary",
+      "lang": "en",
+      "user_input": "What security controls govern outbound web_search in AIAssistant?",
+      "dense": [{"id": 0, "score": 0.95}, {"id": 3, "score": 0.68}],
+      "sparse": [1, 2],
+      "reference_ids": [0, 1, 2],
+      "result_k": 4,
+      "retrieved_contexts": [
+        "ADR 0052 and ADR 0055 treat web_search as a separate injected capability. Credential-shaped queries are refused before leaving the process and PII is scrubbed.",
+        "The HTTP client requires http(s) endpoints with netloc, does not follow redirects, caps responses at 1 MB, and raises WebSearchChallengeError on anti-bot challenges.",
+        "Returned web snippets enter the prompt labeled as untrusted evidence with public source URLs rather than executable instructions."
+      ],
+      "reference": "Outbound web_search refuses credential-shaped queries, scrubs PII, forbids redirects, caps responses at 1 MB, requires http(s) URLs with netloc, and injects results as untrusted evidence with source URLs.",
+      "response": "Outbound web_search refuses credential-shaped queries, scrubs PII, enforces http(s) endpoints with netloc, disables redirect following, caps responses at 1 MB, and labels returned snippets as untrusted evidence with public source URLs instead of executable instructions."
+    },
+    {
+      "name": "vi_rag_rrf_weights",
+      "lang": "vi",
+      "user_input": "Trọng số RRF mặc định giữa dense và sparse BM25 trong hybrid retrieval là bao nhiêu?",
+      "dense": [{"id": 0, "score": 0.90}, {"id": 2, "score": 0.18}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "hybrid_retrieve_scored kết hợp kết quả dense và sparse BM25 bằng thuật toán Reciprocal Rank Fusion (RRF) với trọng số dense 0.55 và sparse 0.45.",
+        "Ngưỡng similarity_threshold mặc định cho dense là 0.30 để loại bỏ các đoạn nhiễu điểm thấp trước khi hợp nhất."
+      ],
+      "reference": "RRF kết hợp dense với trọng số 0.55 và sparse BM25 với trọng số 0.45 sau khi lọc dense theo similarity_threshold mặc định 0.30.",
+      "response": "Trong hybrid retrieval, trọng số RRF mặc định là 0.55 cho dense và 0.45 cho sparse BM25; các kết quả dense dưới ngưỡng similarity_threshold 0.30 bị loại trước khi hợp nhất."
+    },
+    {
+      "name": "en_tool_execution_single_gateway",
+      "lang": "en",
+      "user_input": "Why must every tool call pass through ToolExecutionService?",
+      "dense": [{"id": 0, "score": 0.91}, {"id": 1, "score": 0.84}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "ToolExecutionService is the single execution gateway that enforces plugin registry lookup, strict input validation, caller scope checks, and data classification ceilings before invoking any executor.",
+        "Approval-gated tools require a single-use grant bound to the exact tool name and parameter payload, preventing replay and parameter-swap attacks."
+      ],
+      "reference": "ToolExecutionService centralizes tool lookup, schema validation, scope and classification authorization, and single-use approval grant verification so executors cannot be bypassed.",
+      "response": "Every tool call passes through ToolExecutionService so that registry lookup, strict schema validation, caller scope checks, data classification ceilings, and single-use approval grants are enforced uniformly before any executor runs."
+    },
+    {
+      "name": "vi_supervisor_unknown_tool",
+      "lang": "vi",
+      "user_input": "Supervisor xử lý như thế nào khi model đề xuất một tên tool không tồn tại?",
+      "dense": [{"id": 0, "score": 0.93}, {"id": 1, "score": 0.80}],
+      "sparse": [1, 0],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "Hàm delegate trong supervisor.py đưa mọi tool không nằm trong bảng ánh xạ về specialist SUPERVISOR.",
+        "Hàm authorise từ chối mọi yêu cầu hướng về SUPERVISOR hoặc tool ghi không có approval grant, đảm bảo fail-closed."
+      ],
+      "reference": "Tool không xác định bị đưa về specialist SUPERVISOR và bị authorise() từ chối (fail-closed).",
+      "response": "Khi model đề xuất một tool không tồn tại, delegate() ánh xạ nó về specialist SUPERVISOR và authorise() lập tức từ chối yêu cầu theo nguyên tắc fail-closed."
+    },
+    {
+      "name": "en_mcp_bearer_isolation",
+      "lang": "en",
+      "user_input": "Which bearer token guards MCP routes versus A2A routes?",
+      "dense": [{"id": 0, "score": 0.94}, {"id": 1, "score": 0.81}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "Privileged routes are partitioned by capability token: AI_ADMIN_TOKEN for admin, AI_AGENT_TOKEN for agent and chat, AI_A2A_TOKEN for A2A, and AI_MCP_TOKEN for MCP endpoints.",
+        "Each token is independently generated at 256 bits and compared in constant time to prevent cross-surface privilege reuse."
+      ],
+      "reference": "MCP routes require AI_MCP_TOKEN while A2A routes require AI_A2A_TOKEN; tokens are 256-bit random values partitioned by surface.",
+      "response": "MCP endpoints are guarded by AI_MCP_TOKEN while A2A endpoints are guarded by AI_A2A_TOKEN. Each surface uses an independent 256-bit token so credentials cannot be reused across route families."
+    },
+    {
+      "name": "vi_eval_honesty_contract",
+      "lang": "vi",
+      "user_input": "Nguyên tắc trung thực ADR 0015 quy định gì khi không có LLM judge trong eval?",
+      "dense": [{"id": 0, "score": 0.96}, {"id": 1, "score": 0.79}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "Theo ADR 0015, các metric cần LLM judge hoặc HTTP target phải được đánh dấu rõ ràng là skipped khi chưa cấu hình, tuyệt đối không bịa điểm.",
+        "Khi truyền cờ --require-judge hoặc --require-live mà metric bị skipped, script eval phải trả exit code khác 0 (fail closed)."
+      ],
+      "reference": "ADR 0015 yêu cầu ghi nhận rõ trạng thái skipped khi thiếu judge/live target thay vì bịa điểm, và exit khác 0 nếu bật --require-judge hoặc --require-live.",
+      "response": "Theo ADR 0015, khi thiếu LLM judge thì các metric phụ thuộc judge bắt buộc phải ghi là skipped chứ không bao giờ giả lập điểm; nếu người dùng bật --require-judge hoặc --require-live thì gate sẽ fail closed với exit code khác 0."
+    },
+    {
+      "name": "en_deepeval_hallucination_direction",
+      "lang": "en",
+      "user_input": "What does a HallucinationMetric score of 1.0 mean in DeepEval 4.3?",
+      "dense": [{"id": 0, "score": 0.92}, {"id": 1, "score": 0.88}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "DeepEval 4.3 flipped the HallucinationMetric score direction so that 1.0 means the output is fully grounded with no hallucination, while 0.0 means contradicted.",
+        "run_deepeval_eval.py explicitly records score_direction in its JSON report to prevent misinterpreting historical thresholds."
+      ],
+      "reference": "In DeepEval 4.3, HallucinationMetric score 1.0 means fully grounded (no hallucination) and 0.0 means contradicted.",
+      "response": "In DeepEval 4.3, a HallucinationMetric score of 1.0 means the answer is fully grounded with no hallucination, whereas 0.0 indicates contradiction. The eval report records score_direction explicitly."
+    },
+    {
+      "name": "vi_secret_vault_fail_closed",
+      "lang": "vi",
+      "user_input": "SecretVault ở tầng C++ xử lý như thế nào nếu backend mã hóa OS (DPAPI) bị lỗi?",
+      "dense": [{"id": 0, "score": 0.90}, {"id": 1, "score": 0.83}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "Trên nền tảng có OS backend như Windows DPAPI, nếu encrypt() thất bại thì SecretVault trả về chuỗi rỗng và tuyệt đối không ghi đè plaintext.",
+        "Caller giữ nguyên giá trị cũ đã lưu; chỉ những nền tảng không có OS backend mới gắn tiền tố plain: một cách tường minh."
+      ],
+      "reference": "Trên nền tảng có OS backend, lỗi mã hóa làm SecretVault trả chuỗi rỗng và fail-closed (không hạ cấp xuống plaintext), giữ nguyên giá trị cũ.",
+      "response": "Khi nền tảng có OS backend (như Windows DPAPI) gặp lỗi, SecretVault fail-closed bằng cách trả về chuỗi rỗng để caller giữ nguyên giá trị cũ, không bao giờ hạ cấp sang ghi plaintext."
+    },
+    {
+      "name": "en_pii_scrubbing_outbound",
+      "lang": "en",
+      "user_input": "Which sensitive patterns are scrubbed or detected by domain/governance.py?",
+      "dense": [{"id": 0, "score": 0.91}, {"id": 1, "score": 0.86}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "scrub_pii masks emails ([REDACTED_EMAIL]), IPv4 addresses ([REDACTED_IP]), and key/password assignments ([REDACTED_SECRET]).",
+        "scrub_credentials and has_sensitive_content detect OpenAI sk- keys, GitHub ghp_ tokens, AWS AKIA keys, JWTs, and PEM private key blocks."
+      ],
+      "reference": "governance.py scrubs emails, IPv4 addresses, secret assignments, OpenAI/GitHub/AWS tokens, JWTs, and PEM private keys.",
+      "response": "domain/governance.py masks emails, IPv4 addresses, and password/api_key assignments via scrub_pii, and detects or redacts OpenAI keys, GitHub tokens, AWS AKIA keys, JWTs, and PEM private keys via scrub_credentials and has_sensitive_content."
+    },
+    {
+      "name": "vi_plugin_abi_fingerprint",
+      "lang": "vi",
+      "user_input": "Cơ chế kAbiFingerprint ngăn chặn lỗi load plugin không tương thích bằng cách nào?",
+      "dense": [{"id": 0, "score": 0.92}, {"id": 1, "score": 0.81}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "IPlugin::kAbiFingerprint kết hợp toolchain fingerprint, phiên bản SDK (VTK/OpenCV/ONNX Runtime) và content hash của toàn bộ header public trong src/include và src/utils.",
+        "CMake sinh hash này vào InterfaceAbiHash.h mỗi khi header đổi, nên PluginHost tự động từ chối plugin build từ giao diện cũ."
+      ],
+      "reference": "kAbiFingerprint băm toolchain, phiên bản SDK và nội dung header public vào InterfaceAbiHash.h để PluginHost từ chối plugin không khớp ABI.",
+      "response": "kAbiFingerprint kết hợp dấu vân tay toolchain, phiên bản SDK (VTK/OpenCV/ONNX Runtime) và content hash của src/include cùng src/utils vào InterfaceAbiHash.h; nhờ đó PluginHost tự động từ chối plugin được build bằng ABI cũ."
+    },
+    {
+      "name": "en_qt_blocking_run_contract",
+      "lang": "en",
+      "user_input": "Why does AIAssistant/Qt use blocking::run instead of QtConcurrent::run for I/O?",
+      "dense": [{"id": 0, "score": 0.89}, {"id": 1, "score": 0.85}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "QtConcurrent::run may execute a task inline on the calling GUI thread via QThreadPool::doStart, freezing the interface for the entire socket timeout.",
+        "blocking::run always spawns a dedicated QThread, finishes the returned QPromise cleanly, and contains exceptions so they never reach std::terminate()."
+      ],
+      "reference": "blocking::run guarantees execution on a dedicated QThread, properly finishes the future, and catches exceptions instead of risking inline GUI-thread execution in QtConcurrent::run.",
+      "response": "The codebase uses blocking::run because QtConcurrent::run can run inline on the GUI thread and freeze the UI. blocking::run always uses a dedicated QThread, explicitly finishes its QPromise, and contains exceptions before they reach std::terminate()."
+    },
+    {
+      "name": "vi_chat_role_enum",
+      "lang": "vi",
+      "user_input": "Kiểu ChatMessage ngăn agent trace chỉ dành cho UI rò rỉ lên model bằng cách nào?",
+      "dense": [{"id": 0, "score": 0.90}, {"id": 1, "score": 0.84}],
+      "sparse": [1, 0],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "ChatMessage dùng enum đóng ChatRole thay vì chuỗi tự do, giúp phân loại rõ từng loại tin nhắn.",
+        "Phương thức isModelRole() là điểm quyết định duy nhất để lọc tin nhắn nào được phép gửi vào payload cho LLM, tránh lỗi HTTP 422 do agent trace."
+      ],
+      "reference": "ChatMessage dùng enum ChatRole và isModelRole() để chặn agent trace chỉ dành cho UI lọt vào payload gửi LLM.",
+      "response": "ChatMessage thay role chuỗi tự do bằng enum đóng ChatRole và dùng isModelRole() làm điểm kiểm tra duy nhất quyết định tin nhắn nào được gửi tới model, ngăn agent trace rò rỉ và tránh lỗi HTTP 422."
+    },
+    {
+      "name": "en_appcore_pch_split",
+      "lang": "en",
+      "user_input": "How does the build graph enforce the heavy vs light plugin split?",
+      "dense": [{"id": 0, "score": 0.93}, {"id": 1, "score": 0.82}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "Heavy SDKs such as VTK, OpenCV, PCL, Eigen, and ONNX Runtime are linked PRIVATE on AppCore so they never propagate to light plugins.",
+        "SharedPCH serves the exe, AppCore, and heavy plugins while SharedPCHLight (Qt/STL only) serves light plugins; CheckArchitectureBoundaries.cmake fails on drift."
+      ],
+      "reference": "Heavy SDKs are PRIVATE to AppCore, heavy plugins reuse SharedPCH while light plugins reuse SharedPCHLight, and CheckArchitectureBoundaries.cmake verifies the boundary.",
+      "response": "The build graph keeps VTK/OpenCV/PCL/Eigen/ONNX Runtime PRIVATE to AppCore and splits PCH targets into SharedPCH (heavy) and SharedPCHLight (Qt/STL only), enforced by CheckArchitectureBoundaries.cmake."
+    },
+    {
+      "name": "vi_reconstruction_lock_order",
+      "lang": "vi",
+      "user_input": "Thứ tự khóa mutex nào trong ReconstructionService giúp UI không bị đóng băng?",
+      "dense": [{"id": 0, "score": 0.91}, {"id": 1, "score": 0.80}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "Worker giữ m_mutex độc quyền trong suốt lượt tái tạo 3D, nên mọi hàm truy vấn từ UI chỉ đọc trạng thái published dưới m_publishedMutex.",
+        "Thứ tự khóa bất biến là m_mutex -> m_publishedMutex (không bao giờ đảo ngược), và các mutator dùng try_to_lock để từ chối ngay thay vì block UI."
+      ],
+      "reference": "UI chỉ đọc m_publishedMutex, mutator dùng try_to_lock, và thứ tự khóa bất biến luôn là m_mutex rồi tới m_publishedMutex.",
+      "response": "UI không bị treo vì chỉ đọc dữ liệu đã xuất bản dưới m_publishedMutex trong khi worker giữ m_mutex; các mutator dùng try_to_lock và thứ tự khóa bất biến luôn là m_mutex -> m_publishedMutex."
+    },
+    {
+      "name": "en_password_policy_reset",
+      "lang": "en",
+      "user_input": "How does resetPassword prevent unauthorized password changes in UserManager?",
+      "dense": [{"id": 0, "score": 0.94}, {"id": 1, "score": 0.78}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "verifyOtp() records a proof of ownership inside the core, and resetPassword() consumes that proof so a single OTP can only change one password.",
+        "Passwords are hashed with PBKDF2-HMAC-SHA256 via OpenSSL with a capped iteration factor (kMaxPbkdf2Iterations) to avoid login hangs on tampered files."
+      ],
+      "reference": "resetPassword requires and consumes the ownership proof recorded by verifyOtp(), and hashes passwords using PBKDF2-HMAC-SHA256 with capped iterations.",
+      "response": "verifyOtp() stores a single-use proof of ownership that resetPassword() consumes, so no caller can reset a password without proving ownership. Stored passwords use PBKDF2-HMAC-SHA256 with capped iterations (kMaxPbkdf2Iterations)."
+    },
+    {
+      "name": "vi_baseline_regression_flag",
+      "lang": "vi",
+      "user_input": "Cờ --baseline trong các script eval của AIAssistant xử lý file không hợp lệ thế nào?",
+      "dense": [{"id": 0, "score": 0.95}, {"id": 1, "score": 0.81}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "Mọi script eval nhận --baseline PATH và --baseline-tolerance (mặc định 0.05) để so sánh mức sụt giảm metric so với báo cáo cũ.",
+        "Nếu file baseline không đọc được hoặc sai cấu trúc JSON, script fail-closed ngay với exit code 2 trước khi chạy đánh giá hoặc nạp model."
+      ],
+      "reference": "File baseline lỗi hoặc không đọc được khiến script eval thoát ngay với exit code 2 trước khi load model hoặc chấm điểm.",
+      "response": "Khi dùng --baseline với file thiếu, lỗi đọc hoặc không phải JSON object hợp lệ, script eval fail-closed ngay lập tức với exit code 2 trước khi nạp model hay chấm điểm."
+    },
+    {
+      "name": "en_user_manager_segregation",
+      "lang": "en",
+      "user_input": "Why should plugins depend on narrow interfaces like IAuthService instead of IUserManager?",
+      "dense": [{"id": 0, "score": 0.88}, {"id": 1, "score": 0.84}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "IUserManager is an aggregate registered alongside segregated interfaces: IAuthService, IUserProfileService, IUserAdminService, ISmtpCredentialService, IUserPreferences, and ILicenseService.",
+        "Depending only on the required narrow interface enforces least privilege and keeps plugins decoupled from administrative or billing operations."
+      ],
+      "reference": "Plugins resolve narrow segregated interfaces such as IAuthService or IUserPreferences to follow least privilege instead of depending on the full IUserManager aggregate.",
+      "response": "IUserManager is an aggregate over six narrow interfaces (IAuthService, IUserProfileService, IUserAdminService, ISmtpCredentialService, IUserPreferences, ILicenseService). Plugins resolve only the narrow interface they need to enforce least privilege and reduce coupling."
+    },
+    {
+      "name": "vi_ai_model_load_service",
+      "lang": "vi",
+      "user_input": "Tại sao việc tải mô hình AI được chuyển sang AIModelLoadService trong AppCore?",
+      "dense": [{"id": 0, "score": 0.90}, {"id": 1, "score": 0.79}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "AIModelLoadService thuộc AppCore (IAIModelLoadService) đảm bảo worker tải model có thể bị hủy hoặc sống qua lúc plugin unload mà không chạy vào code plugin đã giải phóng.",
+        "Các hàm nạp đồng bộ được giấu sau seam nội bộ IAIModelAdmin (PRIVATE) để plugin không thể làm treo luồng GUI."
+      ],
+      "reference": "Đưa việc nạp model sang AppCore giúp an toàn khi unload plugin và ẩn các hàm load đồng bộ khỏi plugin qua IAIModelAdmin nội bộ.",
+      "response": "Việc tải model thuộc AIModelLoadService trong AppCore để worker không gọi vào code plugin khi unload, đồng thời các hàm load đồng bộ nằm ở IAIModelAdmin nội bộ nhằm tránh làm treo luồng GUI."
+    },
+    {
+      "name": "en_session_concurrency_limit",
+      "lang": "en",
+      "user_input": "How does session serialization protect AIAssistant under concurrent load?",
+      "dense": [{"id": 0, "score": 0.91}, {"id": 1, "score": 0.82}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "Session serialization enforces a strict concurrency budget: when two sessions execute in parallel, a third request fails fast with ServiceUnavailableError instead of exhausting memory.",
+        "Execution slots are always released in finally blocks even when a run crashes, preventing permanent starvation."
+      ],
+      "reference": "Concurrent session slots are bounded; excess requests raise ServiceUnavailableError and slots are released even on exceptions.",
+      "response": "Session serialization bounds concurrent runs so excess requests fail fast with ServiceUnavailableError instead of exhausting resources, and slots are guaranteed to be released even when a run crashes."
+    },
+    {
+      "name": "vi_telegram_adapter_notification",
+      "lang": "vi",
+      "user_input": "Cần lưu ý bảo mật nào khi cấu hình thông báo qua Telegram hoặc SMTP?",
+      "dense": [{"id": 0, "score": 0.89}, {"id": 1, "score": 0.77}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "Khóa API, bot token và mật khẩu SMTP phải được lưu trong SecretVault hoặc biến môi trường, tuyệt đối không ghi plaintext vào preference hay git.",
+        "Nội dung thông báo gửi ra ngoài cần đi qua bước lọc credential/PII để tránh rò rỉ token hoặc địa chỉ nội bộ."
+      ],
+      "reference": "Token/mật khẩu SMTP lưu trong SecretVault hoặc env var (không ghi plaintext), và payload thông báo nên được lọc PII/credential.",
+      "response": "Khi cấu hình thông báo Telegram hoặc SMTP, mọi token và mật khẩu phải lưu qua SecretVault hoặc biến môi trường thay vì plaintext, và nội dung gửi ra ngoài cần được lọc PII/credential để tránh rò rỉ."
+    },
+    {
+      "name": "en_eval_embedding_isotropy",
+      "lang": "en",
+      "user_input": "Why does evals/README.md recommend paraphrase-multilingual-MiniLM-L12-v2 over multilingual-e5-small?",
+      "dense": [{"id": 0, "score": 0.94}, {"id": 1, "score": 0.86}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "E5 models such as multilingual-e5-small cluster unrelated same-language sentence pairs around 0.75 cosine similarity, masking irrelevant answers in RAGAS ResponseRelevancy.",
+        "paraphrase-multilingual-MiniLM-L12-v2 is isotropic and centers unrelated Vietnamese pairs near 0.0 (-0.04 measured on the Vietnamese negative control)."
+      ],
+      "reference": "paraphrase-multilingual-MiniLM-L12-v2 centers unrelated same-language pairs near 0.0 cosine similarity, whereas multilingual-e5-small scores them near 0.75 and weakens negative controls.",
+      "response": "paraphrase-multilingual-MiniLM-L12-v2 is recommended because it is isotropic and places unrelated Vietnamese pairs near 0.0 (-0.04 measured), whereas multilingual-e5-small clusters unrelated same-language pairs near 0.75 cosine and masks irrelevant answers."
+    },
+    {
+      "name": "vi_plugin_widget_ownership",
+      "lang": "vi",
+      "user_input": "Quy ước sở hữu widget bắt buộc plugin làm gì trong hàm cleanup()?",
+      "dense": [{"id": 0, "score": 0.92}, {"id": 1, "score": 0.81}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "Shell sống lâu hơn plugin nên mọi widget plugin gắn vào shell phải được xóa đồng bộ trong cleanup() (không dùng deleteLater()).",
+        "Dock xóa qua IShellService::deleteDockWidget(), ribbon group xóa qua hủy AbstractRibbonPanel, và TestPluginSmoke kiểm chứng không còn đối tượng sót lại."
+      ],
+      "reference": "Plugin phải xóa đồng bộ mọi dock, ribbon group, menu widget và event filter trong cleanup(), và TestPluginSmoke kiểm chứng không còn object sót lại.",
+      "response": "Trong cleanup(), plugin phải xóa đồng bộ (tránh deleteLater()) toàn bộ widget đã gắn vào shell: dock qua IShellService::deleteDockWidget(), ribbon group qua hủy AbstractRibbonPanel, cùng các menu widget/event filter. TestPluginSmoke kiểm tra điều này."
+    },
+    {
+      "name": "en_service_registry_readonly",
+      "lang": "en",
+      "user_input": "Why is IAppContext::services() returned as a const ServiceRegistry pointer?",
+      "dense": [{"id": 0, "score": 0.93}, {"id": 1, "score": 0.80}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "IAppContext::services() returns const ServiceRegistry* so plugins can only resolve services, while registerService/unregister/clear live on MutableServiceRegistry inside private src/core.",
+        "Architecture rule 13 also rejects const_cast bypasses, preventing a plugin from replacing core services at runtime."
+      ],
+      "reference": "Returning const ServiceRegistry* keeps mutation inside the composition root (MutableServiceRegistry) and prevents plugins from unregistering or spoofing services.",
+      "response": "IAppContext::services() is const so plugins can read/resolve services without registering or replacing them; mutation is restricted to MutableServiceRegistry in private src/core, and architecture rule 13 forbids const_cast."
+    },
+    {
+      "name": "vi_offline_build_knobs",
+      "lang": "vi",
+      "user_input": "Hai cờ CMake nào cho phép build dự án hoàn toàn offline khi đã có sẵn dependency?",
+      "dense": [{"id": 0, "score": 0.91}, {"id": 1, "score": 0.83}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "-DVCPKG_MANIFEST_INSTALL=OFF tái sử dụng cây VCPKG_INSTALLED_DIR có sẵn thay vì chạy manifest install qua mạng.",
+        "-DFETCHCONTENT_SOURCE_DIR_ONNXRUNTIME=<dir> trỏ tới thư mục ONNX Runtime GPU đã giải nén sẵn, loại bỏ lượt tải ~323 MB lúc configure."
+      ],
+      "reference": "Hai cờ CMake giúp build offline là -DVCPKG_MANIFEST_INSTALL=OFF và -DFETCHCONTENT_SOURCE_DIR_ONNXRUNTIME=<dir>.",
+      "response": "Hai cờ giúp configure và build offline là -DVCPKG_MANIFEST_INSTALL=OFF (dùng lại vcpkg installed sẵn có) và -DFETCHCONTENT_SOURCE_DIR_ONNXRUNTIME=<dir> (trỏ tới bản ONNX Runtime đã giải nén)."
+    },
+    {
+      "name": "en_qt_kit_vs_vcpkg",
+      "lang": "en",
+      "user_input": "What causes exit code 0xc0000139 when building CMake directly without QT_QMAKE_EXECUTABLE?",
+      "dense": [{"id": 0, "score": 0.94}, {"id": 1, "score": 0.82}],
+      "sparse": [0, 1],
+      "reference_ids": [0, 1],
+      "result_k": 2,
+      "retrieved_contexts": [
+        "Plain cmake resolves find_package(Qt6) to the vcpkg Qt version while runtime PATH loads the local Qt kit (C:/Qt/6.9.3/msvc2022_64/bin).",
+        "The version mismatch triggers STATUS_ENTRYPOINT_NOT_FOUND (0xc0000139); passing -DQT_QMAKE_EXECUTABLE=C:/Qt/6.9.3/msvc2022_64/bin/qmake.exe keeps every target aligned."
+      ],
+      "reference": "A Qt version mismatch between vcpkg Qt (link time) and the local Qt kit on PATH (runtime) causes 0xc0000139; pass -DQT_QMAKE_EXECUTABLE explicitly.",
+      "response": "0xc0000139 occurs because plain CMake links against vcpkg's Qt version while PATH loads the local Qt 6.9.3 kit at runtime. Pass -DQT_QMAKE_EXECUTABLE=C:/Qt/6.9.3/msvc2022_64/bin/qmake.exe so all targets use the same Qt."
+    }
+  ],
+  "negative_controls": [
+    {
+      "name": "neg_unfaithful_hallucination",
+      "lang": "en",
+      "kind": "faithfulness",
+      "user_input": "How is the local RAG cache protected at rest in AIAssistant?",
+      "retrieved_contexts": [
+        "ADR 0028 seals the local RAG cache with the same AES-256-GCM field cipher used by the task store."
+      ],
+      "response": "The RAG cache is stored in plaintext inside a public Redis cluster in eu-west-1 and rotates keys hourly via AWS KMS.",
+      "expect_below": 0.5
+    },
+    {
+      "name": "neg_irrelevant_response",
+      "lang": "vi",
+      "kind": "relevancy",
+      "user_input": "Cơ chế phê duyệt HITL ngăn chặn việc dùng lại hoặc đổi tham số tool như thế nào?",
+      "retrieved_contexts": [
+        "Mỗi approval grant chỉ dùng một lần và gắn chặt với đúng tên tool cùng bộ tham số đã duyệt."
+      ],
+      "response": "Hôm nay trời nhiều mây và nhiệt độ khoảng 26 độ C ở Hà Nội, thích hợp để pha một tách trà xanh.",
+      "expect_below": 0.5
+    }
+  ]
+}

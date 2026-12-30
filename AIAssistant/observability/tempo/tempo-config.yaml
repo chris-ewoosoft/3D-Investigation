@@ -1,0 +1,119 @@
+stream_over_http_enabled: true
+
+# Disable anonymous usage reporting to Grafana Labs (matches Loki & Grafana).
+usage_report:
+  reporting_enabled: false
+
+server:
+  http_listen_port: 3200
+  grpc_listen_port: 9095
+  log_level: info
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: 0.0.0.0:4317
+        http:
+          endpoint: 0.0.0.0:4318
+
+ingester:
+  trace_idle_period: 10s
+  flush_check_period: 10s
+  max_block_bytes: 500000000
+  max_block_duration: 5m
+  complete_block_timeout: 30m
+
+compactor:
+  compaction:
+    # Match Loki's 168h (7d) retention for correlated logs & traces.
+    block_retention: 168h
+
+storage:
+  trace:
+    backend: local
+    wal:
+      path: /var/tempo/wal
+    local:
+      path: /var/tempo/blocks
+
+metrics_generator:
+  registry:
+    collection_interval: 15s
+    external_labels:
+      source: tempo
+      cluster: local
+  storage:
+    path: /var/tempo/generator/wal
+    remote_write:
+      - url: http://prometheus:9090/api/v1/write
+        send_exemplars: true
+  traces_storage:
+    path: /var/tempo/generator/traces
+  processor:
+    # local-blocks powers TraceQL metrics (rate, count_over_time, quantile_over_time,
+    # avg_over_time, max_over_time). Keep filter_server_spans=false so internal
+    # agent.* spans (plan/reason/tool/reflect/tool_batch) are indexed too.
+    local_blocks:
+      filter_server_spans: false
+      flush_to_storage: true
+    # Match HISTOGRAM_BUCKETS in src/ai_assistant/observability/metrics.py (up to 3600s
+    # for multi-step agentic/LLM runs) and keep dimensions bounded-cardinality.
+    span_metrics:
+      histogram_buckets:
+        - 0.01
+        - 0.05
+        - 0.1
+        - 0.25
+        - 0.5
+        - 1.0
+        - 2.5
+        - 5.0
+        - 10.0
+        - 30.0
+        - 60.0
+        - 120.0
+        - 180.0
+        - 300.0
+        - 450.0
+        - 600.0
+        - 750.0
+        - 810.0
+        - 900.0
+        - 1200.0
+        - 1800.0
+        - 3600.0
+      dimensions:
+        - deployment.environment
+        - http.method
+        - http.route
+        - http.status_code
+        - node
+        - specialist
+        - tool_name
+    service_graphs:
+      dimensions:
+        - deployment.environment
+        - http.method
+        - http.status_code
+        - node
+        - specialist
+
+query_frontend:
+  metrics:
+    # Match trace search and retention so 24h and 7d dashboard ranges work.
+    max_duration: 168h
+  search:
+    concurrent_jobs: 1000
+    target_bytes_per_job: 104857600
+
+overrides:
+  defaults:
+    global:
+      max_bytes_per_trace: 5000000
+    metrics_generator:
+      processors:
+        - service-graphs
+        - span-metrics
+        - local-blocks

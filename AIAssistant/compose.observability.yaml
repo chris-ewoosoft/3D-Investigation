@@ -1,0 +1,225 @@
+# Standalone observability stack for AIAssistant (works with desktop-local server
+# on localhost:4318 OR alongside compose.yaml + compose.observability.app.yaml):
+#   otel-collector -> {Prometheus (metrics), Loki (logs), Tempo (traces + TraceQL)} -> Grafana
+#                                                           └─► remote_write (span-metrics + service-graphs) -> Prometheus
+#                                 └─► Alertmanager
+#
+# Desktop-local mode (Qt/Python server running on host):
+#   docker compose -f compose.observability.yaml up -d
+#
+# Full-container mode (ai-assistant also running in Docker):
+#   docker compose -f compose.yaml -f compose.observability.yaml -f compose.observability.app.yaml up -d
+#
+# Linux host/container/GPU exporters (adds node-exporter, cadvisor, optional GPU profile):
+#   docker compose -f compose.yaml -f compose.observability.yaml -f compose.observability.app.yaml -f compose.observability.linux.yaml up -d
+#
+# Every host-published port is bound to 127.0.0.1 only.
+# Per-service ceilings are sized for local use, including 7-day dashboard
+# queries. Override them in the deployment overlay for larger workloads.
+
+name: 3d-reconstruction-ai
+
+services:
+  otel-collector:
+    mem_limit: 768m
+    cpus: 1.0
+    image: otel/opentelemetry-collector-contrib:0.122.0
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./observability/otel-collector/config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    ports:
+      - "127.0.0.1:${OTLP_GRPC_PORT:-4317}:4317"
+      - "127.0.0.1:${OTLP_HTTP_PORT:-4318}:4318"
+      - "127.0.0.1:${OTEL_HEALTH_PORT:-13133}:13133"
+    depends_on:
+      tempo:
+        condition: service_started
+      loki:
+        condition: service_started
+    networks:
+      - ai_local
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  tempo-init:
+    image: busybox:1.37.0
+    restart: "no"
+    user: "0:0"
+    entrypoint:
+      - sh
+      - -c
+      - mkdir -p /var/tempo/blocks /var/tempo/wal /var/tempo/generator/wal /var/tempo/generator/traces && chown -R 10001:10001 /var/tempo && chmod -R u+rwX,g+rwX /var/tempo
+    volumes:
+      - tempo_data:/var/tempo
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+
+  tempo:
+    mem_limit: 2048m
+    cpus: 4.0
+    image: grafana/tempo:2.7.2
+    restart: unless-stopped
+    user: "10001:10001"
+    command: ["-config.file=/etc/tempo/tempo-config.yaml"]
+    volumes:
+      - ./observability/tempo/tempo-config.yaml:/etc/tempo/tempo-config.yaml:ro
+      - tempo_data:/var/tempo
+    tmpfs:
+      - /tmp
+    ports:
+      - "127.0.0.1:${TEMPO_PORT:-3200}:3200"
+    depends_on:
+      tempo-init:
+        condition: service_completed_successfully
+    networks:
+      - ai_local
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  alertmanager:
+    mem_limit: 256m
+    cpus: 1.0
+    image: prom/alertmanager:v0.28.1
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager_data:/alertmanager
+    ports:
+      - "127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"
+    networks:
+      - ai_local
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9093/-/healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  prometheus:
+    mem_limit: 1024m
+    cpus: 4.0
+    image: prom/prometheus:v3.2.1
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION_TIME:-35d}
+      - --storage.tsdb.retention.size=${PROMETHEUS_RETENTION_SIZE:-5GB}
+      - --web.enable-lifecycle
+      - --web.enable-remote-write-receiver
+      - --enable-feature=exemplar-storage
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    depends_on:
+      - otel-collector
+      - alertmanager
+    networks:
+      - ai_local
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:9090/-/healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  loki:
+    mem_limit: 1024m
+    cpus: 5.0
+    image: grafana/loki:3.4.2
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki-config.yaml"]
+    volumes:
+      - ./observability/loki/loki-config.yaml:/etc/loki/loki-config.yaml:ro
+      - ./observability/loki/rules:/loki/rules:ro
+      - loki_data:/loki
+    ports:
+      - "127.0.0.1:${LOKI_PORT:-3100}:3100"
+    networks:
+      - ai_local
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  grafana:
+    mem_limit: 1024m
+    cpus: 1.5
+    image: grafana/grafana:11.5.2
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+    networks:
+      - ai_local
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+volumes:
+  tempo_data:
+  alertmanager_data:
+  prometheus_data:
+  loki_data:
+  grafana_data:
+
+networks:
+  ai_local:
+    driver: bridge

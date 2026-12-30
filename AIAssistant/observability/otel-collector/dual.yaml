@@ -1,0 +1,118 @@
+# Merge with config.yaml. Isolate SaaS processing from Tempo and never forward logs or metrics.
+processors:
+  filter/agent_only:
+    error_mode: propagate
+    traces:
+      span:
+        - 'resource.attributes["service.name"] != "ai-assistant" or resource.attributes["deployment.environment"] != "production"'
+        - 'instrumentation_scope.name != "3d-reconstruction.agent" or Len(links) > 0'
+        - 'not IsMatch(name, "^agent[.](session|resume|route|build_plan|schedule|execute|await_ack|respond|tool_batch|tool[.].*|a2a_delegate[.].*|llm[.](completion|response_stream))$$")'
+      spanevent:
+        - 'true'
+  transform/agent_only:
+    error_mode: propagate
+    trace_statements:
+      - context: span
+        statements:
+          - keep_keys(resource.attributes, ["service.name", "deployment.environment"])
+          - keep_keys(instrumentation_scope.attributes, [])
+          - set(instrumentation_scope.version, "")
+          - set(instrumentation_scope.schema_url, "")
+          - set(resource.schema_url, "")
+          - set(trace_state, "")
+          # The HTTP parent is local to Tempo.
+          - set(parent_span_id, SpanID(0x0000000000000000)) where name == "agent.session"
+          - set(status.message, "")
+          # Never forward arbitrary OpenInference attributes supplied by the caller.
+          - 'set(cache["input"], attributes["agent.cloud.input"]) where "${env:AGENT_CLOUD_TRACE_CONTENT:-0}" == "1" and IsString(attributes["agent.cloud.input"])'
+          - 'set(cache["output"], attributes["agent.cloud.output"]) where "${env:AGENT_CLOUD_TRACE_CONTENT:-0}" == "1" and IsString(attributes["agent.cloud.output"])'
+          - 'set(cache["provider"], attributes["agent.ai.provider"]) where IsString(attributes["agent.ai.provider"]) and IsMatch(attributes["agent.ai.provider"], "^(llama_cpp|openai_compatible)$$")'
+          - 'set(cache["model"], attributes["agent.ai.model"]) where IsString(attributes["agent.ai.model"]) and IsMatch(attributes["agent.ai.model"], "^([A-Za-z0-9][A-Za-z0-9._:+-]{0,127})$$")'
+          - 'set(cache["prompt"], attributes["agent.ai.prompt"]) where IsString(attributes["agent.ai.prompt"]) and IsMatch(attributes["agent.ai.prompt"], "^(plan|answers|response)$$")'
+          - 'set(cache["topic"], attributes["agent.ai.topic"]) where IsString(attributes["agent.ai.topic"]) and IsMatch(attributes["agent.ai.topic"], "^(application_action|rag_search|web_search|conversation|tools)$$")'
+          - 'set(cache["tool_name"], attributes["tool_name"]) where IsMatch(name, "^agent[.](tool|a2a_delegate)[.]") and IsString(attributes["tool_name"]) and IsMatch(attributes["tool_name"], "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$$")'
+          - 'set(cache["first_token"], attributes["agent.ai.first_token"]) where IsString(attributes["agent.ai.first_token"]) and IsMatch(attributes["agent.ai.first_token"], "^([0-9T:.+-]{20,40})$$")'
+          - 'set(cache["input_tokens"], attributes["agent.ai.input"]) where IsInt(attributes["agent.ai.input"])'
+          - 'set(cache["output_tokens"], attributes["agent.ai.output"]) where IsInt(attributes["agent.ai.output"])'
+          - 'set(cache["estimated_tokens"], attributes["agent.ai.estimated_tokens"]) where IsInt(attributes["agent.ai.estimated_tokens"])'
+          - 'set(cache["completed_plan_steps"], attributes["agent.ai.completed_plan_steps"]) where IsInt(attributes["agent.ai.completed_plan_steps"])'
+          - 'set(cache["total_plan_steps"], attributes["agent.ai.total_plan_steps"]) where IsInt(attributes["agent.ai.total_plan_steps"])'
+          - 'set(cache["tool_call_count"], attributes["agent.ai.tool_call_count"]) where IsInt(attributes["agent.ai.tool_call_count"])'
+          - 'set(cache["tool_result_count"], attributes["agent.ai.tool_result_count"]) where IsInt(attributes["agent.ai.tool_result_count"])'
+          - 'set(cache["inline_answers"], attributes["agent.ai.inline_answers"]) where IsInt(attributes["agent.ai.inline_answers"])'
+          - 'set(cache["cost"], attributes["agent.ai.cost"]) where IsDouble(attributes["agent.ai.cost"])'
+          - 'set(cache["plan_completion"], attributes["agent.ai.plan_completion"]) where IsDouble(attributes["agent.ai.plan_completion"])'
+          - 'set(cache["ttft_ms"], attributes["agent.ai.ttft_ms"]) where IsDouble(attributes["agent.ai.ttft_ms"])'
+          - 'set(cache["memory_recalled"], attributes["agent.ai.memory_recalled"]) where IsBool(attributes["agent.ai.memory_recalled"])'
+          - 'keep_keys(attributes, [])'
+          - 'set(attributes["gen_ai.system"], cache["provider"]) where cache["provider"] != nil'
+          - 'set(attributes["gen_ai.request.model"], cache["model"]) where cache["model"] != nil'
+          - 'set(attributes["gen_ai.usage.input_tokens"], cache["input_tokens"]) where cache["input_tokens"] != nil'
+          - 'set(attributes["gen_ai.usage.output_tokens"], cache["output_tokens"]) where cache["output_tokens"] != nil'
+          - 'set(attributes["langfuse.observation.completion_start_time"], cache["first_token"]) where cache["first_token"] != nil'
+          - 'set(attributes["langfuse.observation.prompt.name"], cache["prompt"]) where cache["prompt"] != nil'
+          - 'set(attributes["langsmith.metadata.tool_name"], cache["tool_name"]) where cache["tool_name"] != nil'
+          - 'set(attributes["langfuse.observation.metadata.tool_name"], cache["tool_name"]) where cache["tool_name"] != nil'
+          - 'set(attributes["langsmith.metadata.topic"], cache["topic"]) where cache["topic"] != nil'
+          - 'set(attributes["langfuse.observation.metadata.topic"], cache["topic"]) where cache["topic"] != nil'
+          - 'set(attributes["langsmith.metadata.completed_plan_steps"], cache["completed_plan_steps"]) where cache["completed_plan_steps"] != nil'
+          - 'set(attributes["langfuse.observation.metadata.completed_plan_steps"], cache["completed_plan_steps"]) where cache["completed_plan_steps"] != nil'
+          - 'set(attributes["langsmith.metadata.total_plan_steps"], cache["total_plan_steps"]) where cache["total_plan_steps"] != nil'
+          - 'set(attributes["langfuse.observation.metadata.total_plan_steps"], cache["total_plan_steps"]) where cache["total_plan_steps"] != nil'
+          - 'set(attributes["langsmith.metadata.tool_call_count"], cache["tool_call_count"]) where cache["tool_call_count"] != nil'
+          - 'set(attributes["langfuse.observation.metadata.tool_call_count"], cache["tool_call_count"]) where cache["tool_call_count"] != nil'
+          - 'set(attributes["langsmith.metadata.tool_result_count"], cache["tool_result_count"]) where cache["tool_result_count"] != nil'
+          - 'set(attributes["langfuse.observation.metadata.tool_result_count"], cache["tool_result_count"]) where cache["tool_result_count"] != nil'
+          - 'set(attributes["langsmith.metadata.inline_answers"], cache["inline_answers"]) where cache["inline_answers"] != nil'
+          - 'set(attributes["langfuse.observation.metadata.inline_answers"], cache["inline_answers"]) where cache["inline_answers"] != nil'
+          - 'set(attributes["langsmith.metadata.memory_recalled"], cache["memory_recalled"]) where cache["memory_recalled"] != nil'
+          - 'set(attributes["langfuse.observation.metadata.memory_recalled"], cache["memory_recalled"]) where cache["memory_recalled"] != nil'
+          - 'set(attributes["langsmith.metadata.plan_completion"], cache["plan_completion"]) where cache["plan_completion"] != nil'
+          - 'set(attributes["langfuse.observation.metadata.plan_completion"], cache["plan_completion"]) where cache["plan_completion"] != nil'
+          - 'set(attributes["langsmith.metadata.estimated_tokens"], cache["estimated_tokens"]) where cache["estimated_tokens"] != nil'
+          - 'set(attributes["langfuse.observation.metadata.estimated_tokens"], cache["estimated_tokens"]) where cache["estimated_tokens"] != nil'
+          - 'set(attributes["langsmith.metadata.ttft_ms"], cache["ttft_ms"]) where cache["ttft_ms"] != nil'
+          - 'set(attributes["langfuse.observation.metadata.ttft_ms"], cache["ttft_ms"]) where cache["ttft_ms"] != nil'
+          - 'set(attributes["langsmith.metadata.prompt_name"], cache["prompt"]) where cache["prompt"] != nil'
+          - 'set(attributes["langsmith.metadata.cost_usd"], cache["cost"]) where cache["cost"] != nil'
+          - 'set(attributes["langfuse.trace.metadata.topic"], cache["topic"]) where cache["topic"] != nil'
+          - 'set(attributes["langfuse.trace.metadata.plan_completion"], cache["plan_completion"]) where cache["plan_completion"] != nil'
+          - 'set(attributes["langfuse.observation.cost_details"], Concat(["{\"total\":", String(cache["cost"]), "}"], "")) where cache["cost"] != nil'
+          - 'set(attributes["langsmith.span.tags"], "production,agent") where name == "agent.session"'
+          - 'set(attributes["langfuse.trace.tags"], ["production", "agent"]) where name == "agent.session"'
+          - set(attributes["input.value"], cache["input"]) where cache["input"] != nil
+          - set(attributes["output.value"], cache["output"]) where cache["output"] != nil
+          - set(name, "agent.tool") where IsMatch(name, "^agent[.](tool|a2a_delegate)[.]")
+          - set(attributes["langfuse.environment"], "production")
+          - set(attributes["langfuse.observation.type"], "chain")
+          - set(attributes["langsmith.span.kind"], "CHAIN")
+          - set(attributes["langfuse.observation.type"], "agent") where name == "agent.session" or name == "agent.resume"
+          - set(attributes["langfuse.observation.type"], "generation") where IsMatch(name, "^agent[.]llm[.]")
+          - set(attributes["langsmith.span.kind"], "LLM") where IsMatch(name, "^agent[.]llm[.]")
+          - set(attributes["langfuse.observation.type"], "tool") where name == "agent.tool"
+          - set(attributes["langsmith.span.kind"], "TOOL") where name == "agent.tool"
+  batch/agent:
+    send_batch_size: 128
+    send_batch_max_size: 256
+    timeout: 1s
+
+exporters:
+  otlphttp/langfuse:
+    endpoint: https://cloud.langfuse.com/api/public/otel
+    headers: ${file:/run/secrets/langfuse}
+    timeout: 5s
+    sending_queue: &queue {enabled: true, num_consumers: 2, queue_size: 256}
+    retry_on_failure: &retry {enabled: true, initial_interval: 1s, max_interval: 15s, max_elapsed_time: 90s}
+  otlphttp/langsmith:
+    endpoint: https://eu.api.smith.langchain.com/otel
+    headers: ${file:/run/secrets/langsmith}
+    timeout: 5s
+    sending_queue: *queue
+    retry_on_failure: *retry
+
+service:
+  pipelines:
+    traces/agent:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/agent_only, transform/agent_only, batch/agent]
+      exporters: [otlphttp/langfuse, otlphttp/langsmith]

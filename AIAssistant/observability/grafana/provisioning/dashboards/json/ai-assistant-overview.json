@@ -1,0 +1,5944 @@
+{
+  "uid": "ai-assistant-overview",
+  "title": "AI Assistant — Production Observability (PromQL + LogQL + TraceQL)",
+  "tags": [
+    "ai-assistant",
+    "opentelemetry",
+    "prometheus",
+    "loki",
+    "tempo",
+    "traceql",
+    "production"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 18,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "editable": true,
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "label": "Service",
+        "type": "custom",
+        "query": "ai-assistant,All : .+",
+        "current": {
+          "text": "ai-assistant",
+          "value": "ai-assistant"
+        },
+        "options": [
+          {
+            "text": "ai-assistant",
+            "value": "ai-assistant",
+            "selected": true
+          },
+          {
+            "text": "All",
+            "value": ".+",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "env",
+        "label": "Environment",
+        "type": "custom",
+        "query": "All : .*,local : local,staging : staging,production : production",
+        "current": {
+          "text": "All",
+          "value": ".*"
+        },
+        "options": [
+          {
+            "text": "All",
+            "value": ".*",
+            "selected": true
+          },
+          {
+            "text": "local",
+            "value": "local",
+            "selected": false
+          },
+          {
+            "text": "staging",
+            "value": "staging",
+            "selected": false
+          },
+          {
+            "text": "production",
+            "value": "production",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "node",
+        "label": "Agent Node",
+        "type": "custom",
+        "query": "All : .*,route : route,build_plan : build_plan,schedule : schedule,execute : execute,await_ack : await_ack,respond : respond,tool_batch : tool_batch",
+        "current": {
+          "text": "All",
+          "value": ".*"
+        },
+        "options": [
+          {
+            "text": "All",
+            "value": ".*",
+            "selected": true
+          },
+          {
+            "text": "route",
+            "value": "route",
+            "selected": false
+          },
+          {
+            "text": "build_plan",
+            "value": "build_plan",
+            "selected": false
+          },
+          {
+            "text": "schedule",
+            "value": "schedule",
+            "selected": false
+          },
+          {
+            "text": "execute",
+            "value": "execute",
+            "selected": false
+          },
+          {
+            "text": "await_ack",
+            "value": "await_ack",
+            "selected": false
+          },
+          {
+            "text": "respond",
+            "value": "respond",
+            "selected": false
+          },
+          {
+            "text": "tool_batch",
+            "value": "tool_batch",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "search",
+        "label": "Log Filter (regex)",
+        "type": "textbox",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "query": ""
+      },
+      {
+        "name": "level",
+        "label": "Log Level",
+        "type": "custom",
+        "query": "All : .*,INFO : INFO,WARN / WARNING : WARN|WARNING,ERROR : ERROR,CRITICAL / FATAL : CRITICAL|FATAL",
+        "current": {
+          "text": "All",
+          "value": ".*"
+        },
+        "options": [
+          {
+            "text": "All",
+            "value": ".*",
+            "selected": true
+          },
+          {
+            "text": "INFO",
+            "value": "INFO",
+            "selected": false
+          },
+          {
+            "text": "WARN / WARNING",
+            "value": "WARN|WARNING",
+            "selected": false
+          },
+          {
+            "text": "ERROR",
+            "value": "ERROR",
+            "selected": false
+          },
+          {
+            "text": "CRITICAL / FATAL",
+            "value": "CRITICAL|FATAL",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "trace_id",
+        "label": "Trace ID (regex)",
+        "type": "textbox",
+        "current": {
+          "text": ".*",
+          "value": ".*"
+        },
+        "query": ".*"
+      },
+      {
+        "name": "min_duration",
+        "label": "Min Trace Duration",
+        "type": "custom",
+        "query": "0s,500ms,2s,5s,10s,30s,60s",
+        "current": {
+          "text": "0s",
+          "value": "0s"
+        },
+        "options": [
+          {
+            "text": "0s",
+            "value": "0s",
+            "selected": true
+          },
+          {
+            "text": "500ms",
+            "value": "500ms",
+            "selected": false
+          },
+          {
+            "text": "2s",
+            "value": "2s",
+            "selected": false
+          },
+          {
+            "text": "5s",
+            "value": "5s",
+            "selected": false
+          },
+          {
+            "text": "10s",
+            "value": "10s",
+            "selected": false
+          },
+          {
+            "text": "30s",
+            "value": "30s",
+            "selected": false
+          },
+          {
+            "text": "60s",
+            "value": "60s",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "traceql_filter",
+        "label": "Extra TraceQL condition",
+        "type": "textbox",
+        "current": {
+          "text": "name != \"\"",
+          "value": "name != \"\""
+        },
+        "query": "name != \"\""
+      },
+      {
+        "name": "billing_model",
+        "label": "Billing model (regex)",
+        "type": "textbox",
+        "query": ".+",
+        "current": {
+          "text": ".+",
+          "value": ".+"
+        }
+      },
+      {
+        "name": "prompt_usd",
+        "label": "Prompt USD / 1M",
+        "type": "textbox",
+        "query": "-1",
+        "current": {
+          "text": "-1",
+          "value": "-1"
+        }
+      },
+      {
+        "name": "completion_usd",
+        "label": "Completion USD / 1M",
+        "type": "textbox",
+        "query": "-1",
+        "current": {
+          "text": "-1",
+          "value": "-1"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 92,
+      "type": "row",
+      "title": "Signal health · application filters apply to app data, infrastructure is stack-wide",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 93,
+      "type": "stat",
+      "title": "App telemetry",
+      "description": "Uptime sample must be newer than 90 seconds.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No telemetry",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No telemetry",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Receiving",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(time() - max(timestamp(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"})) < bool 90) or vector(0)",
+          "legendFormat": "App telemetry",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 94,
+      "type": "stat",
+      "title": "Latest heartbeat age",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No telemetry",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 45
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "No telemetry",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - max(timestamp(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"}))",
+          "legendFormat": "Latest heartbeat age",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 95,
+      "type": "stat",
+      "title": "HTTP responses started · 5m",
+      "description": "Response headers observed by the non-probe request counter over 5m. Requires rate samples and a fresh application heartbeat. Completion can fall in a later window.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A · no fresh HTTP samples",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No new responses",
+                  "color": "yellow",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Active",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · no fresh HTTP samples",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m])) > bool 0) and (time() - max(timestamp(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"})) < 90)",
+          "legendFormat": "HTTP traffic · 5m",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 96,
+      "type": "stat",
+      "title": "Firing alerts · stack",
+      "description": "Number of firing Prometheus alert instances across the stack. Unknown when the Prometheus self-scrape is missing or down.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 1
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "Unknown",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(count(ALERTS{alertstate=\"firing\"}) or vector(0)) and on() (up{job=\"prometheus\"} == 1)",
+          "legendFormat": "Firing alerts · stack",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 97,
+      "type": "stat",
+      "title": "Matching logs in range",
+      "description": "Log lines matching service, environment, level, trace ID and search filters in the selected time range.",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "N/A · no matching logs",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "decimals": 0
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\" [$__range]))",
+          "queryType": "instant"
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 98,
+      "type": "stat",
+      "title": "Estimated spans in range",
+      "description": "Counter estimates below 99% scrape coverage are marked Partial. Gaps can hide events or distort extrapolation. Exclude partial values from billing and SLO decisions.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "N/A · no counter samples",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(increase(traces_spanmetrics_calls_total{service=~\"$service\",deployment_environment=~\"$env\"}[$__range]))) and on() (avg_over_time((max(max_over_time(up{job=\"tempo\"}[30s])) or vector(0))[$__range:30s]) >= 0.99)",
+          "legendFormat": "Spans",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "(sum(increase(traces_spanmetrics_calls_total{service=~\"$service\",deployment_environment=~\"$env\"}[$__range]))) and on() (avg_over_time((max(max_over_time(up{job=\"tempo\"}[30s])) or vector(0))[$__range:30s]) < 0.99)",
+          "legendFormat": "Partial · Spans",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 99,
+      "type": "stat",
+      "title": "Host exporter",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "Not configured",
+                  "color": "text",
+                  "index": 0
+                },
+                "0": {
+                  "text": "Unavailable",
+                  "color": "red",
+                  "index": 1
+                },
+                "1": {
+                  "text": "Up",
+                  "color": "green",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(up{job=\"node-exporter\"}) or vector(-1)",
+          "legendFormat": "Host exporter",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 100,
+      "type": "stat",
+      "title": "Container exporter",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Unknown",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "Not configured",
+                  "color": "text",
+                  "index": 0
+                },
+                "0": {
+                  "text": "Unavailable",
+                  "color": "red",
+                  "index": 1
+                },
+                "1": {
+                  "text": "Up",
+                  "color": "green",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(up{job=\"cadvisor\"}) or vector(-1)",
+          "legendFormat": "Container exporter",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 1,
+      "type": "row",
+      "title": "KPI Overview — SLO & RED (PromQL)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "HTTP starts · 5m",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 11
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "decimals": 4,
+          "noValue": "N/A · no HTTP samples",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m]))",
+          "legendFormat": "req/s",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Availability · 5m",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 11
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 3,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.99
+              },
+              {
+                "color": "green",
+                "value": 0.999
+              }
+            ]
+          },
+          "noValue": "N/A · no samples or traffic",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · no samples or traffic",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1 - ((sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\",status=~\"5..\"}[5m])) or 0 * sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m]))) / (sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m])) > 0))",
+          "legendFormat": "availability",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "description": "HTTP SLO of 99.9%. Availability based on response starts. Undefined without a denominator."
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "HTTP In-Flight",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 11
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 8
+              },
+              {
+                "color": "red",
+                "value": 16
+              }
+            ]
+          },
+          "noValue": "No samples",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "No samples",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum((agent_http_in_flight_requests{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_http_in_flight_requests{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)))",
+          "legendFormat": "in-flight",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "HTTP p95 · 5m",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 11
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 60
+              }
+            ]
+          },
+          "noValue": "N/A · no samples or overflow",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · no samples or overflow",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(((sum(increase(agent_http_request_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics|unmatched\"}[5m])) > 0) / ((sum(increase(agent_http_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics|unmatched\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.95, sum by (le) (rate(agent_http_request_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics|unmatched\"}[5m]))) >= 0) and (max(sum by (le) (increase(agent_http_request_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics|unmatched\"}[5m]))) >= 0.95 * sum(increase(agent_http_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics|unmatched\"}[5m])))))",
+          "legendFormat": "p95",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "description": "Completed observations in 5m. A single event uses duration sum / count when available. Otherwise estimate from finite buckets. Unbounded quantiles are omitted."
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "5xx / 4xx · 5m",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 11
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.005
+              },
+              {
+                "color": "red",
+                "value": 0.01
+              }
+            ]
+          },
+          "noValue": "N/A · no samples or traffic",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · no samples or traffic",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.1
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\",status=~\"5..\"}[5m])) or 0 * sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m]))) / (sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m])) > 0)",
+          "legendFormat": "5xx",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "(sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\",status=~\"4..\"}[5m])) or 0 * sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m]))) / (sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m])) > 0)",
+          "legendFormat": "4xx",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "503 / Throttled Rate",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 11
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "decimals": 4,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.05
+              },
+              {
+                "color": "red",
+                "value": 0.2
+              }
+            ]
+          },
+          "noValue": "N/A · no HTTP samples",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · no HTTP samples",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\",status=\"503\"}[5m])) or 0 * sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m]))",
+          "legendFormat": "503",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(agent_http_throttled_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) or 0 * sum(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m]))",
+          "legendFormat": "throttled",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "graphMode": "none",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 14
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "row",
+      "title": "HTTP & Agent Traffic / Latency (PromQL)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 15
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "HTTP Requests by Method & Status",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (method, status) (rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "{{method}} {{status}}"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "HTTP Latency by Route (p50 / p95 / p99)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "N/A · no samples or overflow"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(((sum by (route)(increase(agent_http_request_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m])) > 0) / ((sum by (route)(increase(agent_http_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.50, sum by (le, route) (rate(agent_http_request_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m]))) >= 0) and (max by (route)(sum by (le, route) (increase(agent_http_request_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m]))) >= 0.50 * sum by (route)(increase(agent_http_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m])))))",
+          "legendFormat": "p50 {{route}}"
+        },
+        {
+          "refId": "B",
+          "expr": "(((sum by (route)(increase(agent_http_request_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m])) > 0) / ((sum by (route)(increase(agent_http_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.95, sum by (le, route) (rate(agent_http_request_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m]))) >= 0) and (max by (route)(sum by (le, route) (increase(agent_http_request_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m]))) >= 0.95 * sum by (route)(increase(agent_http_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m])))))",
+          "legendFormat": "p95 {{route}}"
+        },
+        {
+          "refId": "C",
+          "expr": "(((sum by (route)(increase(agent_http_request_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m])) > 0) / ((sum by (route)(increase(agent_http_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.99, sum by (le, route) (rate(agent_http_request_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m]))) >= 0) and (max by (route)(sum by (le, route) (increase(agent_http_request_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m]))) >= 0.99 * sum by (route)(increase(agent_http_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",route!=\"unmatched\"}[5m])))))",
+          "legendFormat": "p99 {{route}}"
+        }
+      ],
+      "description": "Completed observations in 5m. A single event uses duration sum / count when available. Otherwise estimate from finite buckets. Unbounded quantiles are omitted."
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Agent Node Outcomes (agent_requests_total)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 23
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "No traffic or metrics"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (endpoint, status) (rate(agent_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m]))",
+          "legendFormat": "{{endpoint}} ({{status}})"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Agent Node Latency (p50 / p95 / p99)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 23
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "N/A · no observations or overflow"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(((sum by (endpoint)(increase(agent_request_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m])) > 0) / ((sum by (endpoint)(increase(agent_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.50, sum by (le, endpoint) (rate(agent_request_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m]))) >= 0) and (max by (endpoint)(sum by (le, endpoint) (increase(agent_request_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m]))) >= 0.50 * sum by (endpoint)(increase(agent_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m])))))",
+          "legendFormat": "p50 {{endpoint}}"
+        },
+        {
+          "refId": "B",
+          "expr": "(((sum by (endpoint)(increase(agent_request_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m])) > 0) / ((sum by (endpoint)(increase(agent_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.95, sum by (le, endpoint) (rate(agent_request_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m]))) >= 0) and (max by (endpoint)(sum by (le, endpoint) (increase(agent_request_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m]))) >= 0.95 * sum by (endpoint)(increase(agent_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m])))))",
+          "legendFormat": "p95 {{endpoint}}"
+        },
+        {
+          "refId": "C",
+          "expr": "(((sum by (endpoint)(increase(agent_request_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m])) > 0) / ((sum by (endpoint)(increase(agent_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.99, sum by (le, endpoint) (rate(agent_request_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m]))) >= 0) and (max by (endpoint)(sum by (le, endpoint) (increase(agent_request_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m]))) >= 0.99 * sum by (endpoint)(increase(agent_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",endpoint=~\"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\",endpoint=~\"agent[.]$node\"}[5m])))))",
+          "legendFormat": "p99 {{endpoint}}"
+        }
+      ],
+      "description": "5m histogram estimate. Use sum divided by count for one observed event. Omit intervals without observations or without a finite bucket for the quantile."
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "HTTP 4xx & 5xx Error Ratio by Route",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 30
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "noValue": "N/A · no denominator or samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum by (route)(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\",status=~\"5..\"}[5m])) or 0 * sum by (route)(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m]))) / (sum by (route)(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m])) > 0)",
+          "legendFormat": "5xx {{route}}"
+        },
+        {
+          "refId": "B",
+          "expr": "(sum by (route)(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\",status=~\"4..\"}[5m])) or 0 * sum by (route)(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m]))) / (sum by (route)(rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",route!~\"/health|/livez|/readyz|/metrics\"}[5m])) > 0)",
+          "legendFormat": "4xx {{route}}"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "type": "timeseries",
+      "title": "Throttles & 503 Overload by Surface",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 30
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "N/A · no route or throttle activity"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 7
+              },
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Initial count"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (surface) (rate(agent_http_throttled_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "throttle {{surface}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (route) (rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",status=\"503\"}[5m])) or 0 * (sum by (route) (rate(agent_http_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0)",
+          "legendFormat": "503 {{route}}"
+        },
+        {
+          "refId": "C",
+          "expr": "label_replace(((last_over_time(agent_http_throttled_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[$__interval]) > 0) unless present_over_time(agent_http_throttled_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[1h] offset $__interval)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "Initial throttle count · {{surface}} · {{service_name}} · {{replica}}"
+        }
+      ],
+      "description": "Report zero 503 responses only for routes with observed request activity. Throttle series require a recorded surface. Lines show rates. Points show positive cumulative counter readings in the first interval observed after at least 1h without a sample for that series. They are not additional events.",
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "row",
+      "title": "LLM Inference & Tokens (PromQL)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      }
+    },
+    {
+      "id": 16,
+      "type": "timeseries",
+      "title": "LLM calls by mode & outcome",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 5,
+        "x": 0,
+        "y": 37
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "No traffic or metrics"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (mode, outcome) (rate(agent_llm_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "{{mode}} ({{outcome}})"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "LLM Error Ratio by Mode",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 5,
+        "x": 5,
+        "y": 37
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "noValue": "N/A · no denominator or samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum by (mode)(rate(agent_llm_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\",outcome=\"error\"}[5m])) or 0 * sum by (mode)(rate(agent_llm_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) / (sum by (mode)(rate(agent_llm_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0)",
+          "legendFormat": "err {{mode}}"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "LLM p50 / p95 & TTFT p95",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 10,
+        "y": 37
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "N/A · no observations or overflow"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(((sum by (mode)(increase(agent_llm_request_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) / ((sum by (mode)(increase(agent_llm_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.50, sum by (le, mode) (rate(agent_llm_request_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0) and (max by (mode)(sum by (le, mode) (increase(agent_llm_request_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0.50 * sum by (mode)(increase(agent_llm_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])))))",
+          "legendFormat": "p50 {{mode}}"
+        },
+        {
+          "refId": "B",
+          "expr": "(((sum by (mode)(increase(agent_llm_request_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) / ((sum by (mode)(increase(agent_llm_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.95, sum by (le, mode) (rate(agent_llm_request_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0) and (max by (mode)(sum by (le, mode) (increase(agent_llm_request_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0.95 * sum by (mode)(increase(agent_llm_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])))))",
+          "legendFormat": "p95 {{mode}}"
+        },
+        {
+          "refId": "C",
+          "expr": "(((sum by (mode)(increase(agent_llm_ttft_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) / ((sum by (mode)(increase(agent_llm_ttft_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.95, sum by (le, mode) (rate(agent_llm_ttft_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0) and (max by (mode)(sum by (le, mode) (increase(agent_llm_ttft_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0.95 * sum by (mode)(increase(agent_llm_ttft_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])))))",
+          "legendFormat": "ttft p95 {{mode}}"
+        }
+      ],
+      "description": "5m histogram estimate. Use sum divided by count for one observed event. Omit intervals without observations or without a finite bucket for the quantile."
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Token Rate (tokens/s)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 16,
+        "y": 37
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No traffic or metrics"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (type) (rate(agent_tokens_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "{{type}}"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "stat",
+      "title": "Est. tokens",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 20,
+        "y": 37
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "N/A · no counter samples"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum by (type) (increase(agent_tokens_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[$__range]))) and on() (avg_over_time((max(max_over_time(up{job=\"otel-collector-metrics\"}[30s])) or vector(0))[$__range:30s]) >= 0.99)",
+          "legendFormat": "{{type}}",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "(sum by (type) (increase(agent_tokens_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[$__range]))) and on() (avg_over_time((max(max_over_time(up{job=\"otel-collector-metrics\"}[30s])) or vector(0))[$__range:30s]) < 0.99)",
+          "legendFormat": "Partial · {{type}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value_and_name"
+      },
+      "description": "Prompt and completion token estimates for the selected range. Counter estimates below 99% scrape coverage are marked Partial. Gaps can hide events or distort extrapolation. Exclude partial values from billing and SLO decisions."
+    },
+    {
+      "id": 21,
+      "type": "row",
+      "title": "Tools, Safety & Governance (PromQL)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 44
+      }
+    },
+    {
+      "id": 22,
+      "type": "timeseries",
+      "title": "Tool Call Rate by Outcome",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 45
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "No traffic or metrics"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (tool, outcome) (rate(agent_tool_calls_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "{{tool}} ({{outcome}})"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "type": "timeseries",
+      "title": "Tool Error Ratio by Tool",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 45
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "noValue": "N/A · no denominator or samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum by (tool)(rate(agent_tool_calls_total{service_name=~\"$service\",deployment_environment=~\"$env\",outcome=\"error\"}[5m])) or 0 * sum by (tool)(rate(agent_tool_calls_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) / (sum by (tool)(rate(agent_tool_calls_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0)",
+          "legendFormat": "err {{tool}}"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "type": "timeseries",
+      "title": "Tool Duration (p50 / p95)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 45
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "N/A · no observations or overflow"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(((sum by (tool)(increase(agent_tool_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) / ((sum by (tool)(increase(agent_tool_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.50, sum by (le, tool) (rate(agent_tool_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0) and (max by (tool)(sum by (le, tool) (increase(agent_tool_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0.50 * sum by (tool)(increase(agent_tool_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])))))",
+          "legendFormat": "p50 {{tool}}"
+        },
+        {
+          "refId": "B",
+          "expr": "(((sum by (tool)(increase(agent_tool_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) / ((sum by (tool)(increase(agent_tool_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.95, sum by (le, tool) (rate(agent_tool_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0) and (max by (tool)(sum by (le, tool) (increase(agent_tool_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0.95 * sum by (tool)(increase(agent_tool_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])))))",
+          "legendFormat": "p95 {{tool}}"
+        }
+      ],
+      "description": "5m histogram estimate. Use sum divided by count for one observed event. Omit intervals without observations or without a finite bucket for the quantile."
+    },
+    {
+      "id": 25,
+      "type": "timeseries",
+      "title": "Schema Errors & Step Guard",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 0,
+        "y": 52
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "N/A · no recorded errors or guards"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 10
+              },
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Initial count"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 5
+              },
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Initial count"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (tool) (rate(agent_schema_errors_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "schema {{tool}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (outcome) (rate(agent_step_action_guard_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "guard {{outcome}}"
+        },
+        {
+          "refId": "C",
+          "expr": "label_replace(((last_over_time(agent_schema_errors_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[$__interval]) > 0) unless present_over_time(agent_schema_errors_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[1h] offset $__interval)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "Initial schema count · {{tool}} · {{service_name}} · {{replica}}"
+        },
+        {
+          "refId": "D",
+          "expr": "label_replace(((last_over_time(agent_step_action_guard_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[$__interval]) > 0) unless present_over_time(agent_step_action_guard_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[1h] offset $__interval)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "Initial guard count · {{outcome}} · {{service_name}} · {{replica}}"
+        }
+      ],
+      "description": "Lines show rates. Points show positive cumulative counter readings in the first interval observed after at least 1h without a sample for that series. They are not additional events.",
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 26,
+      "type": "timeseries",
+      "title": "Approval Decisions",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 8,
+        "y": 52
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "N/A · no decisions recorded"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 7
+              },
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Initial count"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (outcome) (rate(agent_approval_decisions_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "{{outcome}}"
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace(((last_over_time(agent_approval_decisions_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[$__interval]) > 0) unless present_over_time(agent_approval_decisions_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[1h] offset $__interval)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "Initial decisions · {{outcome}} · {{service_name}} · {{replica}}"
+        }
+      ],
+      "description": "Lines show rates. Points show positive cumulative counter readings in the first interval observed after at least 1h without a sample for that series. They are not additional events.",
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 27,
+      "type": "timeseries",
+      "title": "Cancel Recovery p95 (s vs 2s SLO)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 16,
+        "y": 52
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1.5
+              },
+              {
+                "color": "red",
+                "value": 2.0
+              }
+            ]
+          },
+          "noValue": "N/A · no observations or overflow",
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "points"
+              },
+              {
+                "id": "custom.pointSize",
+                "value": 7
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(((sum(increase(agent_recovery_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) / ((sum(increase(agent_recovery_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.95, sum by (le) (rate(agent_recovery_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0) and (max(sum by (le) (increase(agent_recovery_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0.95 * sum(increase(agent_recovery_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m])))))",
+          "legendFormat": "recovery p95"
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace(((last_over_time(agent_recovery_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\"}[$__interval]) / (last_over_time(agent_recovery_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[$__interval]) == 1)) unless present_over_time(agent_recovery_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\"}[1h] offset $__interval)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "Single recovery · first seen · {{service_name}} · {{replica}}"
+        }
+      ],
+      "description": "5m histogram estimate. Use sum divided by count for one observed event. Omit intervals without observations or without a finite bucket for the quantile. Separate points show the measured duration for a replica with exactly one recovery when first seen after a gap of at least 1h. The timestamp marks observation, not necessarily cancellation.",
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 28,
+      "type": "row",
+      "title": "Runtime, Tempo, Loki & OTel Pipeline Health (PromQL)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 58
+      }
+    },
+    {
+      "id": 29,
+      "type": "timeseries",
+      "title": "AI Assistant Process Memory (RSS)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 0,
+        "y": 59
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace((agent_process_resident_memory_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_process_resident_memory_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "RSS {{service_name}} · {{replica}}"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "AI Assistant CPU Rate (cores)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 6,
+        "y": 59
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: cores",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace((rate(agent_process_cpu_seconds_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]) and (time() - timestamp(agent_process_cpu_seconds_total{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "CPU {{service_name}} · {{replica}}"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "type": "timeseries",
+      "title": "Process Threads & Open FDs/Handles",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 12,
+        "y": 59
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace((agent_process_threads{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_process_threads{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "threads {{service_name}} · {{replica}}"
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace((agent_process_open_fds{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_process_open_fds{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "open FDs/handles {{service_name}} · {{replica}}"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "type": "stat",
+      "title": "Scrape Targets Up",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 18,
+        "y": 59
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ],
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up",
+          "legendFormat": "{{job}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "textMode": "value_and_name",
+        "orientation": "horizontal",
+        "wideLayout": true,
+        "graphMode": "none",
+        "text": {
+          "titleSize": 12,
+          "valueSize": 14
+        }
+      }
+    },
+    {
+      "id": 33,
+      "type": "timeseries",
+      "title": "OTel Collector Export Failures & Refusals",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 66
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(otelcol_exporter_send_failed_spans[5m]))",
+          "legendFormat": "failed spans/s"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(otelcol_exporter_send_failed_metric_points[5m]))",
+          "legendFormat": "failed metrics/s"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(rate(otelcol_exporter_send_failed_log_records[5m]))",
+          "legendFormat": "failed logs/s"
+        },
+        {
+          "refId": "D",
+          "expr": "sum(rate(otelcol_receiver_refused_spans[5m]))",
+          "legendFormat": "refused spans"
+        },
+        {
+          "refId": "E",
+          "expr": "sum(rate(otelcol_receiver_refused_metric_points[5m]))",
+          "legendFormat": "refused metric_points"
+        },
+        {
+          "refId": "F",
+          "expr": "sum(rate(otelcol_receiver_refused_log_records[5m]))",
+          "legendFormat": "refused log_records"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "type": "timeseries",
+      "title": "OTel Collector Queue Utilization",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 66
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (exporter) (otelcol_exporter_queue_size) / clamp_min(max by (exporter) (otelcol_exporter_queue_capacity), 1)",
+          "legendFormat": "{{exporter}}"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "type": "timeseries",
+      "title": "OTel Collector RSS vs Memory Limiter",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 66
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 335544320
+              },
+              {
+                "color": "red",
+                "value": 419430400
+              }
+            ]
+          },
+          "noValue": "No samples",
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(otelcol_process_memory_rss)",
+          "legendFormat": "Collector RSS"
+        }
+      ],
+      "description": "RSS with reference lines at the 320 MiB warning and the configured 400 MiB collector limit. The memory limiter monitors heap usage."
+    },
+    {
+      "id": 36,
+      "type": "timeseries",
+      "title": "Tempo Ingestion, Live Traces & Discards",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 73
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No samples"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ops"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ops"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ops"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(tempo_distributor_spans_received_total[5m]))",
+          "legendFormat": "spans recv/s"
+        },
+        {
+          "refId": "B",
+          "expr": "max(tempo_ingester_live_traces)",
+          "legendFormat": "live traces"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(rate(tempo_discarded_spans_total[5m]))",
+          "legendFormat": "discarded spans/s"
+        },
+        {
+          "refId": "D",
+          "expr": "sum(rate(tempo_ingester_flush_failed_retries_total[5m]))",
+          "legendFormat": "flush retry fail/s"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "type": "timeseries",
+      "title": "Tempo Metrics-Generator Active Series & Queries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 73
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No samples"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ops"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(tempo_metrics_generator_registry_active_series)",
+          "legendFormat": "active series"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(tempo_query_frontend_queries_total[5m]))",
+          "legendFormat": "queries/s"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "type": "timeseries",
+      "title": "Loki Ingestion, Discards & Memory Streams",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 73
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No samples"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ops"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ops"
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(loki_distributor_lines_received_total[5m]))",
+          "legendFormat": "lines recv/s"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(loki_discarded_samples_total[5m]))",
+          "legendFormat": "discarded/s"
+        },
+        {
+          "refId": "C",
+          "expr": "max(loki_ingester_memory_streams)",
+          "legendFormat": "memory streams"
+        }
+      ],
+      "description": "Missing failure or discard counters are unavailable and are not assumed zero."
+    },
+    {
+      "id": 39,
+      "type": "row",
+      "title": "GPU, VRAM & Container Resources (PromQL)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 80
+      }
+    },
+    {
+      "id": 40,
+      "type": "timeseries",
+      "title": "GPU VRAM Usage Ratio",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 0,
+        "y": 81
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.8
+              },
+              {
+                "color": "red",
+                "value": 0.9
+              }
+            ]
+          },
+          "noValue": "No GPU telemetry",
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace((((agent_gpu_memory_used_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_gpu_memory_used_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)) / clamp_min((agent_gpu_memory_total_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_gpu_memory_total_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)), 1)) or (DCGM_FI_DEV_FB_USED / clamp_min(DCGM_FI_DEV_FB_USED + DCGM_FI_DEV_FB_FREE, 1))), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "GPU {{gpu}} {{name}} {{replica}}"
+        }
+      ],
+      "description": "Application metrics follow service and environment filters. Host exporters are shared across this stack."
+    },
+    {
+      "id": 41,
+      "type": "timeseries",
+      "title": "GPU VRAM Used vs Total",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 6,
+        "y": 81
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No GPU telemetry"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(((agent_gpu_memory_used_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_gpu_memory_used_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)) or (DCGM_FI_DEV_FB_USED * 1024 * 1024)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "used GPU {{gpu}} {{replica}}"
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace(((agent_gpu_memory_total_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_gpu_memory_total_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)) or ((DCGM_FI_DEV_FB_USED + DCGM_FI_DEV_FB_FREE) * 1024 * 1024)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "total GPU {{gpu}} {{replica}}"
+        }
+      ],
+      "description": "Application metrics follow service and environment filters. Host exporters are shared across this stack."
+    },
+    {
+      "id": 42,
+      "type": "timeseries",
+      "title": "GPU Compute Utilization",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 12,
+        "y": 81
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "noValue": "No GPU telemetry"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(((agent_gpu_utilization_ratio{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_gpu_utilization_ratio{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)) or (DCGM_FI_DEV_GPU_UTIL / 100)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "util GPU {{gpu}} {{replica}}"
+        }
+      ],
+      "description": "Application metrics follow service and environment filters. Host exporters are shared across this stack."
+    },
+    {
+      "id": 43,
+      "type": "timeseries",
+      "title": "GPU Temperature",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 18,
+        "y": 81
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "noValue": "No GPU telemetry"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(((agent_gpu_temperature_celsius{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_gpu_temperature_celsius{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)) or DCGM_FI_DEV_GPU_TEMP), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "temp °C GPU {{gpu}} {{replica}}"
+        }
+      ],
+      "description": "Application metrics follow service and environment filters. Host exporters are shared across this stack."
+    },
+    {
+      "id": 44,
+      "type": "timeseries",
+      "title": "Container Memory Ratio vs Limit (cAdvisor)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 88
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "noValue": "N/A · no limits or exporter"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "container_memory_working_set_bytes{name!=\"\"} / clamp_min(container_spec_memory_limit_bytes{name!=\"\"} > 0, 1)",
+          "legendFormat": "{{name}}"
+        }
+      ],
+      "description": "Working set divided by a positive container memory limit. Unlimited containers have no ratio. See Container working set for bytes."
+    },
+    {
+      "id": 45,
+      "type": "timeseries",
+      "title": "Container CPU Throttling Ratio (cAdvisor)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 88
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "noValue": "N/A · no CPU quota periods"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(container_cpu_cfs_throttled_periods_total{name!=\"\"}[5m]) / (rate(container_cpu_cfs_periods_total{name!=\"\"}[5m]) > 0)",
+          "legendFormat": "{{name}}"
+        }
+      ],
+      "description": "Throttled CFS periods divided by observed CPU quota periods. See Container CPU usage for cores when no quota applies."
+    },
+    {
+      "id": 46,
+      "type": "row",
+      "title": "Disk, Storage & TSDB (PromQL)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 94
+      }
+    },
+    {
+      "id": 47,
+      "type": "timeseries",
+      "title": "Disk Space Free Ratio",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 5,
+        "x": 0,
+        "y": 95
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.15
+              },
+              {
+                "color": "green",
+                "value": 0.25
+              }
+            ]
+          },
+          "noValue": "No samples",
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace((((agent_disk_free_bytes{service_name=~\"$service\",deployment_environment=~\"$env\",target=\"data\"} and (time() - timestamp(agent_disk_free_bytes{service_name=~\"$service\",deployment_environment=~\"$env\",target=\"data\"}) < 90)) / clamp_min((agent_disk_total_bytes{service_name=~\"$service\",deployment_environment=~\"$env\",target=\"data\"} and (time() - timestamp(agent_disk_total_bytes{service_name=~\"$service\",deployment_environment=~\"$env\",target=\"data\"}) < 90)), 1)) or (node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay|squashfs\"} / clamp_min(node_filesystem_size_bytes{fstype!~\"tmpfs|overlay|squashfs\"}, 1))), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "free {{target}}{{mountpoint}} {{replica}}"
+        }
+      ],
+      "description": "Application metrics follow service and environment filters. Host exporters are shared across this stack."
+    },
+    {
+      "id": 48,
+      "type": "timeseries",
+      "title": "Disk Used / Free / Total",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 5,
+        "x": 5,
+        "y": 95
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace((agent_disk_used_bytes{service_name=~\"$service\",deployment_environment=~\"$env\",target=\"data\"} and (time() - timestamp(agent_disk_used_bytes{service_name=~\"$service\",deployment_environment=~\"$env\",target=\"data\"}) < 90)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "used ({{target}}) · {{replica}}"
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace((agent_disk_free_bytes{service_name=~\"$service\",deployment_environment=~\"$env\",target=\"data\"} and (time() - timestamp(agent_disk_free_bytes{service_name=~\"$service\",deployment_environment=~\"$env\",target=\"data\"}) < 90)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "free ({{target}}) · {{replica}}"
+        },
+        {
+          "refId": "C",
+          "expr": "label_replace((agent_disk_total_bytes{service_name=~\"$service\",deployment_environment=~\"$env\",target=\"data\"} and (time() - timestamp(agent_disk_total_bytes{service_name=~\"$service\",deployment_environment=~\"$env\",target=\"data\"}) < 90)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "total ({{target}}) · {{replica}}"
+        }
+      ],
+      "description": "Data volume for each application replica. Compare used, free and total only within the same replica. The three gauges are sampled independently and can differ slightly during writes."
+    },
+    {
+      "id": 49,
+      "type": "timeseries",
+      "title": "SQLite & RAG cache sizes",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 5,
+        "x": 10,
+        "y": 95
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace((agent_storage_file_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_storage_file_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "{{store}} · {{replica}}"
+        }
+      ]
+    },
+    {
+      "id": 50,
+      "type": "timeseries",
+      "title": "Disk I/O Rate (bytes/s)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 5,
+        "x": 15,
+        "y": 95
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace((rate(agent_disk_read_bytes_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]) and (time() - timestamp(agent_disk_read_bytes_total{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\") or label_replace(sum by (instance) (rate(node_disk_read_bytes_total[5m])), \"replica\", \"$1\", \"instance\", \"(.+)\")",
+          "legendFormat": "read · {{replica}}"
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace((rate(agent_disk_write_bytes_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]) and (time() - timestamp(agent_disk_write_bytes_total{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\") or label_replace(sum by (instance) (rate(node_disk_written_bytes_total[5m])), \"replica\", \"$1\", \"instance\", \"(.+)\")",
+          "legendFormat": "write · {{replica}}"
+        }
+      ],
+      "description": "Host-wide throughput as seen by each application replica and by each node exporter. Replicas on the same host can report the same I/O. Do not add these series."
+    },
+    {
+      "id": 51,
+      "type": "timeseries",
+      "title": "TSDB head & WAL",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 4,
+        "x": 20,
+        "y": 95
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "prometheus_tsdb_head_chunks_storage_size_bytes{job=\"prometheus\"}",
+          "legendFormat": "head chunks"
+        },
+        {
+          "refId": "B",
+          "expr": "prometheus_tsdb_wal_storage_size_bytes{job=\"prometheus\"}",
+          "legendFormat": "WAL"
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "type": "row",
+      "title": "Logs — Structured OTLP Stream & Audit (LogQL)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 102
+      }
+    },
+    {
+      "id": 53,
+      "type": "stat",
+      "title": "Error logs",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 103
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "noValue": "N/A · no matching logs",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · no matching logs",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" | severity_text=~\"ERROR|CRITICAL|FATAL\" |~ \"$search\" [$__range])) or vector(0)) and (sum(count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\" [$__range])) > 0)",
+          "legendFormat": "errors",
+          "queryType": "instant"
+        }
+      ],
+      "description": "ERROR / CRITICAL / FATAL Logs. Within the selected log level, trace ID and search filters. No matching logs leave the statistic unavailable."
+    },
+    {
+      "id": 54,
+      "type": "stat",
+      "title": "Warning logs",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 103
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 5
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          },
+          "noValue": "N/A · no matching logs",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · no matching logs",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" | severity_text=~\"WARN|WARNING\" |~ \"$search\" [$__range])) or vector(0)) and (sum(count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\" [$__range])) > 0)",
+          "legendFormat": "warnings",
+          "queryType": "instant"
+        }
+      ],
+      "description": "WARN / WARNING Logs. Within the selected log level, trace ID and search filters. No matching logs leave the statistic unavailable."
+    },
+    {
+      "id": 55,
+      "type": "stat",
+      "title": "Error Log Ratio",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 103
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.01
+              },
+              {
+                "color": "red",
+                "value": 0.05
+              }
+            ]
+          },
+          "noValue": "No matching logs",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "No matching logs",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "((sum(count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\" | severity_text=~\"ERROR|CRITICAL|FATAL\" [$__range])) or vector(0)) / (sum(count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\" [$__range])) > 0))",
+          "legendFormat": "error ratio",
+          "queryType": "instant"
+        }
+      ],
+      "description": "Within the selected log level, trace ID and search filters. No matching logs leave the statistic unavailable."
+    },
+    {
+      "id": 56,
+      "type": "stat",
+      "title": "Security events",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 103
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "N/A · no matching logs",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · no matching logs",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\" |~ \"(ModelIntegrityError|does not match the pinned SHA-256|Sandbox isolation is required by policy|Checkpoint backend unavailable)\" [$__range])) or vector(0)) and (sum(count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\" [$__range])) > 0)",
+          "legendFormat": "critical events",
+          "queryType": "instant"
+        }
+      ],
+      "description": "Critical Security / Integrity Logs. Within the selected log level, trace ID and search filters. No matching logs leave the statistic unavailable."
+    },
+    {
+      "id": 57,
+      "type": "timeseries",
+      "title": "Log Ingestion Volume (bytes/s)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-ds"
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 8,
+        "x": 16,
+        "y": 103
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "No matching logs"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (service_name) (bytes_rate({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\"[5m]))",
+          "legendFormat": "{{service_name}}"
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "type": "timeseries",
+      "title": "Log Volume by Level (count)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 0,
+        "y": 107
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No matching logs",
+          "custom": {
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (severity_text) (count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\" [$__auto]))",
+          "legendFormat": "{{severity_text}}"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "type": "timeseries",
+      "title": "Log Line Rate by Level (lines/s)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-ds"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 8,
+        "x": 8,
+        "y": 107
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No matching logs"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (severity_text) (rate({service_name=~\"$service\",deployment_environment=~\"$env\"} | trace_id=~\"$trace_id\" |~ \"$search\" | severity_text=~\"$level\" [5m]))",
+          "legendFormat": "{{severity_text}}"
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "type": "timeseries",
+      "title": "Top Warning/Error Loggers (scope_name)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 113
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No matching logs",
+          "custom": {
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(5, sum by (scope_name) (count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\" | severity_text=~\"WARN|WARNING|ERROR|CRITICAL|FATAL\" [$__auto])))",
+          "legendFormat": "{{scope_name}}"
+        }
+      ]
+    },
+    {
+      "id": 61,
+      "type": "timeseries",
+      "title": "Tool Audit Failures (tool_event JSON)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 113
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A · no matching audits",
+          "min": 0,
+          "custom": {
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (tool, error_code) (count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\" |= \"tool_event\" | regexp `tool_event (?P<payload>\\{.*\\})` | line_format \"{{.payload}}\" | json tool=\"tool\", error_code=\"error_code\", ok=\"ok\", dispatch=\"dispatch\" | __error__=\"\" | drop payload | ok=\"false\" [$__auto])) or on(tool) (0 * sum by (tool) (count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\" |= \"tool_event\" | regexp `tool_event (?P<payload>\\{.*\\})` | line_format \"{{.payload}}\" | json tool=\"tool\", error_code=\"error_code\", ok=\"ok\", dispatch=\"dispatch\" | __error__=\"\" | drop payload | ok=\"true\" [$__auto])))",
+          "legendFormat": "{{tool}} {{error_code}}"
+        }
+      ],
+      "description": "Zero only for tools with parsed successful audits and no failure in the same interval and filter. No matching audits leave a gap."
+    },
+    {
+      "id": 62,
+      "type": "logs",
+      "title": "Tool Audit Event Stream (structured tool_event JSON)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 120
+      },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "wrapLogMessage": false,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\" |= \"tool_event\" | regexp `tool_event (?P<payload>\\{.*\\})` | line_format \"{{.payload}}\" | json tool=\"tool\", error_code=\"error_code\", ok=\"ok\", dispatch=\"dispatch\" | __error__=\"\" | ok=~\"true|false\" | drop payload"
+        }
+      ],
+      "description": "Expand a row to see the full message, metadata and trace links."
+    },
+    {
+      "id": 63,
+      "type": "logs",
+      "title": "Application Logs (click TraceID to jump to Tempo)",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-ds"
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 0,
+        "y": 127
+      },
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "wrapLogMessage": false,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "refId": "A-do-not-chunk",
+          "expr": "{service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\"",
+          "maxLines": 10000
+        }
+      ],
+      "description": "Up to 10,000 matching log lines, newest first. Compare with Matching logs in range and narrow the time or filters if the total exceeds this limit. Expand a row to see the full message, metadata and trace links."
+    },
+    {
+      "id": 64,
+      "type": "row",
+      "title": "Traces & TraceQL Metrics (Grafana Tempo)",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 138
+      }
+    },
+    {
+      "id": 65,
+      "type": "stat",
+      "title": "Span rate · 5m",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 0,
+        "y": 139
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: spans/s",
+          "decimals": 3,
+          "noValue": "No spans",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(traces_spanmetrics_calls_total{service=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "Span rate",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "description": "Tempo span metrics via Prometheus. Five-minute window ending at the selected time. Percentiles are histogram estimates."
+    },
+    {
+      "id": 66,
+      "type": "stat",
+      "title": "Error span rate · 5m",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 5,
+        "y": 139
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: spans/s",
+          "decimals": 3,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.01
+              },
+              {
+                "color": "red",
+                "value": 0.1
+              }
+            ]
+          },
+          "noValue": "No spans",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "No spans",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(traces_spanmetrics_calls_total{service=~\"$service\",deployment_environment=~\"$env\",status_code=\"STATUS_CODE_ERROR\"}[5m])) or 0 * sum(rate(traces_spanmetrics_calls_total{service=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "Error span rate",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "description": "Tempo span metrics via Prometheus. Five-minute window ending at the selected time. Percentiles are histogram estimates."
+    },
+    {
+      "id": 67,
+      "type": "stat",
+      "title": "Span errors · 5m",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 10,
+        "y": 139
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.01
+              },
+              {
+                "color": "red",
+                "value": 0.05
+              }
+            ]
+          },
+          "noValue": "N/A · no samples or traffic",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · no samples or traffic",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate(traces_spanmetrics_calls_total{service=~\"$service\",deployment_environment=~\"$env\",status_code=\"STATUS_CODE_ERROR\"}[5m])) or 0 * sum(rate(traces_spanmetrics_calls_total{service=~\"$service\",deployment_environment=~\"$env\"}[5m]))) / (sum(rate(traces_spanmetrics_calls_total{service=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0)",
+          "legendFormat": "error ratio",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "type": "stat",
+      "title": "Span p95 · 5m",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 14,
+        "y": 139
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 10000
+              },
+              {
+                "color": "red",
+                "value": 60000
+              }
+            ]
+          },
+          "noValue": "N/A · no samples or overflow",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · no samples or overflow",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * (((sum(increase(traces_spanmetrics_latency_sum{service=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) / ((sum(increase(traces_spanmetrics_latency_count{service=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.95, sum by (le) (rate(traces_spanmetrics_latency_bucket{service=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0) and (max(sum by (le) (increase(traces_spanmetrics_latency_bucket{le!=\"+Inf\",service=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0.95 * sum(increase(traces_spanmetrics_latency_count{service=~\"$service\",deployment_environment=~\"$env\"}[5m])))))",
+          "legendFormat": "Span p95",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "description": "Completed observations in 5m. A single event uses duration sum / count when available. Otherwise estimate from finite buckets. Unbounded quantiles are omitted."
+    },
+    {
+      "id": 69,
+      "type": "stat",
+      "title": "Span p99 · 5m",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 19,
+        "y": 139
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 30000
+              },
+              {
+                "color": "red",
+                "value": 120000
+              }
+            ]
+          },
+          "noValue": "N/A · no samples or overflow",
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · no samples or overflow",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1000 * (((sum(increase(traces_spanmetrics_latency_sum{service=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) / ((sum(increase(traces_spanmetrics_latency_count{service=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.99, sum by (le) (rate(traces_spanmetrics_latency_bucket{service=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0) and (max(sum by (le) (increase(traces_spanmetrics_latency_bucket{le!=\"+Inf\",service=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0.99 * sum(increase(traces_spanmetrics_latency_count{service=~\"$service\",deployment_environment=~\"$env\"}[5m])))))",
+          "legendFormat": "Span p99",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "description": "Completed observations in 5m. A single event uses duration sum / count when available. Otherwise estimate from finite buckets. Unbounded quantiles are omitted."
+    },
+    {
+      "id": 70,
+      "type": "timeseries",
+      "title": "TraceQL Span Rate by Node",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 143
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: spans/s",
+          "noValue": "No matching spans"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "metricsQueryType": "range",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && name =~ \"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\" && name =~ \"agent\\\\.$node\" } | rate() by (span:name)"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "type": "timeseries",
+      "title": "TraceQL Error Span Rate by Node",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 143
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: spans/s",
+          "noValue": "N/A · no matching error spans"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "metricsQueryType": "range",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && status = error && name =~ \"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\" && name =~ \"agent\\\\.$node\" } | rate() by (span:name)"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "type": "timeseries",
+      "title": "TraceQL Duration Quantiles (p50 / p95 / p99)",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 10,
+        "x": 0,
+        "y": 150
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No matching spans",
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "metricsQueryType": "range",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && name =~ \"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\" && name =~ \"agent\\\\.$node\" } | quantile_over_time(span:duration, 0.50) by (span:name)"
+        },
+        {
+          "refId": "B",
+          "queryType": "traceql",
+          "metricsQueryType": "range",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && name =~ \"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\" && name =~ \"agent\\\\.$node\" } | quantile_over_time(span:duration, 0.95) by (span:name)"
+        },
+        {
+          "refId": "C",
+          "queryType": "traceql",
+          "metricsQueryType": "range",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && name =~ \"agent[.](route|build_plan|schedule|execute|await_ack|respond|tool_batch)\" && name =~ \"agent\\\\.$node\" } | quantile_over_time(span:duration, 0.99) by (span:name)"
+        }
+      ],
+      "description": "Positive TraceQL duration estimates on a logarithmic scale. Tempo zero-fills empty intervals. A gap does not indicate a zero-second request."
+    },
+    {
+      "id": 73,
+      "type": "timeseries",
+      "title": "TraceQL Avg duration by specialist",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 7,
+        "x": 10,
+        "y": 150
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No matching spans",
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 5
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "metricsQueryType": "range",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && span.specialist != nil && span.specialist != \"\" } | avg_over_time(span:duration) by (span.specialist)"
+        }
+      ]
+    },
+    {
+      "id": 138,
+      "type": "timeseries",
+      "title": "TraceQL Max duration by specialist",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 7,
+        "x": 17,
+        "y": 150
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No matching spans",
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 5
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "metricsQueryType": "range",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && span.specialist != nil && span.specialist != \"\" } | max_over_time(span:duration) by (span.specialist)"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "type": "timeseries",
+      "title": "TraceQL Tool Span Rate by tool_name",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 157
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: spans/s",
+          "noValue": "No matching spans"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "metricsQueryType": "range",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && name = \"agent.tool\" && span.tool_name != \"\" } | rate() by (span.tool_name)"
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "type": "timeseries",
+      "title": "TraceQL Span Count by Status",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 157
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No matching spans"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "metricsQueryType": "range",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" } | count_over_time() by (status)"
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "type": "timeseries",
+      "title": "Tempo SpanMetrics Call Rate (PromQL)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 164
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "No matching spans"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (span_name, status_code) (rate(traces_spanmetrics_calls_total{service=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "{{span_name}} ({{status_code}})"
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "type": "timeseries",
+      "title": "Tempo SpanMetrics p95 Latency (PromQL)",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 164
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "N/A · no samples or overflow"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(((sum by (span_name)(increase(traces_spanmetrics_latency_sum{service=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) / ((sum by (span_name)(increase(traces_spanmetrics_latency_count{service=~\"$service\",deployment_environment=~\"$env\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.95, sum by (le, span_name) (rate(traces_spanmetrics_latency_bucket{service=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0) and (max by (span_name)(sum by (le, span_name) (increase(traces_spanmetrics_latency_bucket{le!=\"+Inf\",service=~\"$service\",deployment_environment=~\"$env\"}[5m]))) >= 0.95 * sum by (span_name)(increase(traces_spanmetrics_latency_count{service=~\"$service\",deployment_environment=~\"$env\"}[5m])))))",
+          "legendFormat": "p95 {{span_name}}"
+        }
+      ],
+      "description": "Completed observations in 5m. A single event uses duration sum / count when available. Otherwise estimate from finite buckets. Unbounded quantiles are omitted."
+    },
+    {
+      "id": 78,
+      "type": "timeseries",
+      "title": "Tempo Service Graph Request & Fail Rate",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 164
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "No matching spans"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (client, server) (rate(traces_service_graph_request_total{client=~\"$service\",deployment_environment=~\"$env\"}[5m]) or rate(traces_service_graph_request_total{server=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "req {{client}} -> {{server}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (client, server) (rate(traces_service_graph_request_failed_total{client=~\"$service\",deployment_environment=~\"$env\"}[5m]) or rate(traces_service_graph_request_failed_total{server=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "fail {{client}} -> {{server}}"
+        }
+      ],
+      "description": "Missing failure or discard counters are unavailable and are not assumed zero."
+    },
+    {
+      "id": 79,
+      "type": "nodeGraph",
+      "title": "Tempo Service Map · stack-wide",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 171
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "serviceMap"
+        }
+      ],
+      "description": "Built-in Tempo service map for the selected time range. Use the service graph rates above for service and environment filters. Small rates can round to 0.00 requests/s here."
+    },
+    {
+      "id": 80,
+      "type": "table",
+      "title": "Recent Traces (minimum duration and extra condition)",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 179
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "tableType": "traces",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && duration >= $min_duration && (${traceql_filter:raw}) }",
+          "limit": 1000
+        }
+      ],
+      "description": "Returns up to 1,000 matching traces. Narrow the time range for busy periods."
+    },
+    {
+      "id": 81,
+      "type": "table",
+      "title": "Slow Traces (> 2s)",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 188
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "tableType": "traces",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && duration > 2s }",
+          "limit": 1000
+        }
+      ],
+      "description": "Returns up to 1,000 matching traces. Narrow the time range for busy periods."
+    },
+    {
+      "id": 82,
+      "type": "table",
+      "title": "Error Traces (status = error)",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 188
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "tableType": "traces",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && status = error }",
+          "limit": 1000
+        }
+      ],
+      "description": "Returns up to 1,000 matching traces. Narrow the time range for busy periods."
+    },
+    {
+      "id": 83,
+      "type": "table",
+      "title": "Error or slow spans (> 5s) · TraceQL Select",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 196
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "tableType": "spans",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && (status = error || duration > 5s) } | select(span.node, span.specialist, span.tool_name, span.iteration, span.http.route, span.http.status_code)",
+          "limit": 1000,
+          "spss": 20
+        }
+      ],
+      "description": "Returns up to 1,000 matching traces and up to 20 spans per span set. Narrow the time range for busy periods."
+    },
+    {
+      "id": 84,
+      "type": "table",
+      "title": "Tool Execution Spans (TraceQL Select)",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 196
+      },
+      "options": {
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "tableType": "spans",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && (name = \"agent.tool\" || name = \"agent.tool_batch\") } | select(span.node, span.specialist, span.tool_name, span.iteration, span.http.route, span.http.status_code)",
+          "limit": 1000,
+          "spss": 20
+        }
+      ],
+      "description": "Returns up to 1,000 matching traces and up to 20 spans per span set. Narrow the time range for busy periods."
+    },
+    {
+      "id": 85,
+      "title": "HTTP traces, tool audits and delivery health",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 204
+      }
+    },
+    {
+      "id": 86,
+      "type": "timeseries",
+      "title": "HTTP Server Span Rate by Status",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 205,
+        "h": 7,
+        "w": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "metricsQueryType": "range",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && kind = server && span.http.route != nil && span.http.route != \"\" && span.http.status_code != nil } | rate() by (span.http.status_code)"
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "type": "timeseries",
+      "title": "HTTP Server p95 by Route",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo-ds"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 205,
+        "h": 7,
+        "w": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No samples",
+          "custom": {
+            "drawStyle": "points",
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "log",
+              "log": 10
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "metricsQueryType": "range",
+          "query": "{ resource.service.name =~ \"$service\" && resource.deployment.environment =~ \"$env\" && kind = server && span.http.route != nil && span.http.route != \"\" } | quantile_over_time(span:duration, 0.95) by (span.http.route)"
+        }
+      ],
+      "description": "Positive TraceQL duration estimates on a logarithmic scale. Tempo zero-fills empty intervals. A gap does not indicate a zero-second request."
+    },
+    {
+      "id": 88,
+      "type": "timeseries",
+      "title": "Tool Audits by Dispatch and Outcome",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki-ds"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 205,
+        "h": 7,
+        "w": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No samples",
+          "custom": {
+            "showPoints": "always",
+            "pointSize": 5
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (dispatch, ok) (count_over_time({service_name=~\"$service\",deployment_environment=~\"$env\"} | severity_text=~\"$level\" | trace_id=~\"$trace_id\" |~ \"$search\" |= \"tool_event\" | regexp `tool_event (?P<payload>\\{.*\\})` | line_format \"{{.payload}}\" | json tool=\"tool\", error_code=\"error_code\", ok=\"ok\", dispatch=\"dispatch\" | __error__=\"\" | ok=~\"true|false\" | drop payload [$__auto]))",
+          "legendFormat": "{{dispatch}} ok={{ok}}"
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "type": "timeseries",
+      "title": "Alert Delivery Failures / s",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 212,
+        "h": 7,
+        "w": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(prometheus_notifications_errors_total[5m]))",
+          "legendFormat": "Prometheus → Alertmanager"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(loki_prometheus_notifications_errors_total[5m]))",
+          "legendFormat": "Loki → Alertmanager"
+        },
+        {
+          "refId": "C",
+          "expr": "sum by (integration) (rate(alertmanager_notifications_failed_total[5m]))",
+          "legendFormat": "Alertmanager → {{integration}}"
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "type": "timeseries",
+      "title": "Telemetry Loss / s",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 212,
+        "h": 7,
+        "w": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(otelcol_processor_tail_sampling_sampling_trace_dropped_too_early[5m]))",
+          "legendFormat": "early trace drops"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(tempo_metrics_generator_registry_series_limited_total[5m]))",
+          "legendFormat": "limited series"
+        },
+        {
+          "refId": "C",
+          "expr": "sum(rate(tempo_metrics_generator_registry_collections_failed_total[5m]))",
+          "legendFormat": "failed collections"
+        },
+        {
+          "refId": "D",
+          "expr": "sum(rate(tempo_metrics_generator_processor_local_blocks_failed_flushes_total[5m]))",
+          "legendFormat": "failed local block flushes"
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "type": "timeseries",
+      "title": "Application Uptime by Replica",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 212,
+        "h": 7,
+        "w": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (service_name, deployment_environment, service_instance_id) ((agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)))",
+          "legendFormat": "{{deployment_environment}} {{service_name}} {{service_instance_id}}"
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "type": "row",
+      "title": "Availability · 99.9% HTTP objective · 0.1% error budget",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 219,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 102,
+      "type": "stat",
+      "title": "Availability · 24h",
+      "description": "Requires traffic and at least 99% of five-minute heartbeat samples.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 220
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "N/A · history or traffic insufficient",
+          "decimals": 3,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.99
+              },
+              {
+                "color": "green",
+                "value": 0.999
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · history or traffic insufficient",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(1 - sum(last_over_time(ai_assistant:slo_failures:24h{service_name=~\"$service\",deployment_environment=~\"$env\"}[17m])) / (sum(last_over_time(ai_assistant:slo_requests:24h{service_name=~\"$service\",deployment_environment=~\"$env\"}[17m])) > 0)) and (count_over_time((max(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)))[24h:5m]) >= 286)",
+          "legendFormat": "Availability · 24h",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 103,
+      "type": "stat",
+      "title": "Availability · 7d",
+      "description": "Requires traffic and at least 99% of five-minute heartbeat samples.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 220
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "N/A · history or traffic insufficient",
+          "decimals": 3,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.99
+              },
+              {
+                "color": "green",
+                "value": 0.999
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · history or traffic insufficient",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(1 - sum(last_over_time(ai_assistant:slo_failures:7d{service_name=~\"$service\",deployment_environment=~\"$env\"}[17m])) / (sum(last_over_time(ai_assistant:slo_requests:7d{service_name=~\"$service\",deployment_environment=~\"$env\"}[17m])) > 0)) and (count_over_time((max(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)))[7d:5m]) >= 1996)",
+          "legendFormat": "Availability · 7d",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 104,
+      "type": "stat",
+      "title": "Availability · 30d",
+      "description": "Requires traffic and at least 99% of five-minute heartbeat samples.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 220
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "N/A · history or traffic insufficient",
+          "decimals": 3,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.99
+              },
+              {
+                "color": "green",
+                "value": 0.999
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · history or traffic insufficient",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(1 - sum(last_over_time(ai_assistant:slo_failures:30d{service_name=~\"$service\",deployment_environment=~\"$env\"}[17m])) / (sum(last_over_time(ai_assistant:slo_requests:30d{service_name=~\"$service\",deployment_environment=~\"$env\"}[17m])) > 0)) and (count_over_time((max(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)))[30d:5m]) >= 8554)",
+          "legendFormat": "Availability · 30d",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 105,
+      "type": "stat",
+      "title": "Budget left · 30d",
+      "description": "Negative values indicate an exhausted budget.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 220
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "N/A · history or traffic insufficient",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 0.25
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · history or traffic insufficient",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(1 - (sum(last_over_time(ai_assistant:slo_failures:30d{service_name=~\"$service\",deployment_environment=~\"$env\"}[17m])) / (sum(last_over_time(ai_assistant:slo_requests:30d{service_name=~\"$service\",deployment_environment=~\"$env\"}[17m])) > 0)) / 0.001) and (count_over_time((max(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)))[30d:5m]) >= 8554)",
+          "legendFormat": "Budget left · 30d",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 106,
+      "type": "timeseries",
+      "title": "Budget burn · 5m and 1h",
+      "description": "1× consumes exactly the allowed error budget. Both windows must exceed the threshold.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 224
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: ×",
+          "noValue": "N/A · no eligible requests or rules",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 14.4
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(ai_assistant:slo_failures:5m{service_name=~\"$service\",deployment_environment=~\"$env\"}) / (sum(ai_assistant:slo_requests:5m{service_name=~\"$service\",deployment_environment=~\"$env\"}) > 0) / 0.001",
+          "legendFormat": "5m"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(ai_assistant:slo_failures:1h{service_name=~\"$service\",deployment_environment=~\"$env\"}) / (sum(ai_assistant:slo_requests:1h{service_name=~\"$service\",deployment_environment=~\"$env\"}) > 0) / 0.001",
+          "legendFormat": "1h"
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "type": "timeseries",
+      "title": "Budget burn · 30m and 6h",
+      "description": "1× consumes exactly the allowed error budget. Both windows must exceed the threshold.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 224
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: ×",
+          "noValue": "N/A · no eligible requests or rules",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 6.0
+              }
+            ]
+          },
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(ai_assistant:slo_failures:30m{service_name=~\"$service\",deployment_environment=~\"$env\"}) / (sum(ai_assistant:slo_requests:30m{service_name=~\"$service\",deployment_environment=~\"$env\"}) > 0) / 0.001",
+          "legendFormat": "30m"
+        },
+        {
+          "refId": "B",
+          "expr": "sum(ai_assistant:slo_failures:6h{service_name=~\"$service\",deployment_environment=~\"$env\"}) / (sum(ai_assistant:slo_requests:6h{service_name=~\"$service\",deployment_environment=~\"$env\"}) > 0) / 0.001",
+          "legendFormat": "6h"
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "type": "row",
+      "title": "Inference usage and delivery",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 231,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 109,
+      "type": "timeseries",
+      "title": "Tokens per second by model",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 232
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: tok/s",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (provider, model, type) (rate(agent_model_tokens_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "{{provider}} · {{model}} · {{type}}"
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "type": "timeseries",
+      "title": "Estimated inference timeouts and retry requests · 5m",
+      "description": "Retry requests are user resubmissions and critic retry decisions. No automatic provider retries are assumed. Prometheus extrapolates counter increases across the window.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 232
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "N/A · no timeout or retry samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (mode) (increase(agent_llm_timeouts_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "timeout · {{mode}}"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (source) (increase(agent_retry_requests_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]))",
+          "legendFormat": "retry · {{source}}"
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "type": "timeseries",
+      "title": "Streaming latency · p50 / p95 / p99",
+      "description": "5m histogram estimate. Use sum divided by count for one observed event. Omit intervals without observations or without a finite bucket for the quantile.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 239
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "N/A · no observations or overflow"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(((sum by (mode)(increase(agent_llm_request_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m])) > 0) / ((sum by (mode)(increase(agent_llm_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.50, sum by (le, mode) (rate(agent_llm_request_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m]))) >= 0) and (max by (mode)(sum by (le, mode) (increase(agent_llm_request_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m]))) >= 0.50 * sum by (mode)(increase(agent_llm_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m])))))",
+          "legendFormat": "p50 · {{mode}}"
+        },
+        {
+          "refId": "B",
+          "expr": "(((sum by (mode)(increase(agent_llm_request_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m])) > 0) / ((sum by (mode)(increase(agent_llm_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.95, sum by (le, mode) (rate(agent_llm_request_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m]))) >= 0) and (max by (mode)(sum by (le, mode) (increase(agent_llm_request_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m]))) >= 0.95 * sum by (mode)(increase(agent_llm_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m])))))",
+          "legendFormat": "p95 · {{mode}}"
+        },
+        {
+          "refId": "C",
+          "expr": "(((sum by (mode)(increase(agent_llm_request_duration_seconds_sum{service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m])) > 0) / ((sum by (mode)(increase(agent_llm_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m])) > 0) < 2)) or ((histogram_quantile(0.99, sum by (le, mode) (rate(agent_llm_request_duration_seconds_bucket{service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m]))) >= 0) and (max by (mode)(sum by (le, mode) (increase(agent_llm_request_duration_seconds_bucket{le!=\"+Inf\",service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m]))) >= 0.99 * sum by (mode)(increase(agent_llm_request_duration_seconds_count{service_name=~\"$service\",deployment_environment=~\"$env\",mode=~\"streaming|chat_stream\"}[5m])))))",
+          "legendFormat": "p99 · {{mode}}"
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "type": "stat",
+      "title": "Estimated API token fees · selected range",
+      "description": "Local models incur no external API token fees. Hardware and energy excluded. Remote models require both prices per million tokens and one tariff. Counter estimates below 99% scrape coverage are marked Partial. Gaps can hide events or distort extrapolation. Exclude partial values from billing and SLO decisions.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 239
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "noValue": "N/A · check prices or samples",
+          "decimals": 6,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "((((sum by (model, provider) (increase(agent_model_tokens_total{service_name=~\"$service\",deployment_environment=~\"$env\",provider=\"remote\",model=~\"$billing_model\",type=\"prompt\"}[$__range])) * scalar(vector($prompt_usd) >= 0) / 1e6 + sum by (model, provider) (increase(agent_model_tokens_total{service_name=~\"$service\",deployment_environment=~\"$env\",provider=\"remote\",model=~\"$billing_model\",type=\"completion\"}[$__range])) * scalar(vector($completion_usd) >= 0) / 1e6) and on() (vector($prompt_usd) >= 0 and vector($completion_usd) >= 0)) or (0 * sum by (model, provider) (increase(agent_model_tokens_total{service_name=~\"$service\",deployment_environment=~\"$env\",provider=\"local\",model=~\"$billing_model\"}[$__range]))))) and on() (avg_over_time((max(max_over_time(up{job=\"otel-collector-metrics\"}[30s])) or vector(0))[$__range:30s]) >= 0.99)",
+          "legendFormat": "{{provider}} · {{model}}",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "((((sum by (model, provider) (increase(agent_model_tokens_total{service_name=~\"$service\",deployment_environment=~\"$env\",provider=\"remote\",model=~\"$billing_model\",type=\"prompt\"}[$__range])) * scalar(vector($prompt_usd) >= 0) / 1e6 + sum by (model, provider) (increase(agent_model_tokens_total{service_name=~\"$service\",deployment_environment=~\"$env\",provider=\"remote\",model=~\"$billing_model\",type=\"completion\"}[$__range])) * scalar(vector($completion_usd) >= 0) / 1e6) and on() (vector($prompt_usd) >= 0 and vector($completion_usd) >= 0)) or (0 * sum by (model, provider) (increase(agent_model_tokens_total{service_name=~\"$service\",deployment_environment=~\"$env\",provider=\"local\",model=~\"$billing_model\"}[$__range]))))) and on() (avg_over_time((max(max_over_time(up{job=\"otel-collector-metrics\"}[30s])) or vector(0))[$__range:30s]) < 0.99)",
+          "legendFormat": "Partial · {{provider}} · {{model}}",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 113,
+      "type": "row",
+      "title": "Accelerator capacity and thermal limits",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 246,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 114,
+      "type": "timeseries",
+      "title": "Free VRAM",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 247
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace((((agent_gpu_memory_total_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_gpu_memory_total_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)) - (agent_gpu_memory_used_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_gpu_memory_used_bytes{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90))) or (DCGM_FI_DEV_FB_FREE * 1048576)), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "GPU {{gpu}} · {{job}} {{replica}}"
+        }
+      ]
+    },
+    {
+      "id": 115,
+      "type": "timeseries",
+      "title": "GPU power",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 247
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "noValue": "No samples"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(((agent_gpu_power_watts{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_gpu_power_watts{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)) or DCGM_FI_DEV_POWER_USAGE), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "GPU {{gpu}} · {{job}} {{replica}}"
+        }
+      ]
+    },
+    {
+      "id": 116,
+      "type": "timeseries",
+      "title": "GPU memory busy · optional DCGM DRAM active",
+      "description": "Memory busy time and DCGM DRAM active are utilization proxies, not bytes per second.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 247
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "N/A · GPU counters unavailable"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(((agent_gpu_memory_busy_ratio{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_gpu_memory_busy_ratio{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90))), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "memory busy · {{gpu}} {{replica}}"
+        },
+        {
+          "refId": "B",
+          "expr": "DCGM_FI_PROF_DRAM_ACTIVE",
+          "legendFormat": "DRAM bandwidth · {{gpu}}"
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "type": "timeseries",
+      "title": "Thermal slowdown · active",
+      "description": "One means throttling was active at sample time.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 254
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Sensor unavailable"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(((agent_gpu_thermal_hw{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_gpu_thermal_hw{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90))), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "hardware · {{gpu}} {{replica}}"
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace(((agent_gpu_thermal_sw{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_gpu_thermal_sw{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90))), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "software · {{gpu}} {{replica}}"
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "type": "timeseries",
+      "title": "GPU thermal slowdown time · 5m",
+      "description": "Separate driver event counters and optional DCGM violation time, in seconds. Intervals can overlap. Do not sum them.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 254
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "N/A · thermal counters unavailable"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(DCGM_FI_DEV_THERMAL_VIOLATION[5m]) / 1e6",
+          "legendFormat": "DCGM violation · GPU {{gpu}}"
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace((increase(agent_gpu_thermal_hw_microseconds_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]) / 1e6), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "HW · GPU {{gpu}} {{replica}}"
+        },
+        {
+          "refId": "C",
+          "expr": "label_replace((increase(agent_gpu_thermal_sw_microseconds_total{service_name=~\"$service\",deployment_environment=~\"$env\"}[5m]) / 1e6), \"replica\", \"$1\", \"service_instance_id\", \"(.{8}).*\")",
+          "legendFormat": "SW · GPU {{gpu}} {{replica}}"
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "type": "row",
+      "title": "Linux host and containers · shared infrastructure",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 261,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 120,
+      "type": "timeseries",
+      "title": "Host CPU busy",
+      "description": "Requires the Linux exporter overlay.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 262
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Exporter or metric unavailable"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1 - avg by(instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))",
+          "legendFormat": "{{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "type": "timeseries",
+      "title": "Host RAM in use",
+      "description": "Requires the Linux exporter overlay.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 262
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Exporter or metric unavailable"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes",
+          "legendFormat": "{{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "type": "timeseries",
+      "title": "Network throughput",
+      "description": "Linux interfaces. Docker Desktop reads the Linux VM network namespace, excluding virtual bridges, loopback and veth devices.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 262
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "Exporter or metric unavailable"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(rate(desktop_host_receive_bytes_total[5m]) and on() (time() - max(desktop_cgroups_sample_timestamp_seconds) < 45)) or ((rate(node_network_receive_bytes_total{device!=\"lo\"}[5m])) unless on() desktop_cgroups_sample_timestamp_seconds)",
+          "legendFormat": "receive · {{device}}"
+        },
+        {
+          "refId": "B",
+          "expr": "(rate(desktop_host_transmit_bytes_total[5m]) and on() (time() - max(desktop_cgroups_sample_timestamp_seconds) < 45)) or ((rate(node_network_transmit_bytes_total{device!=\"lo\"}[5m])) unless on() desktop_cgroups_sample_timestamp_seconds)",
+          "legendFormat": "transmit · {{device}}"
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "type": "timeseries",
+      "title": "Disk IOPS",
+      "description": "Requires the Linux exporter overlay.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 269
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "Exporter or metric unavailable"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_disk_reads_completed_total[5m])",
+          "legendFormat": "reads · {{device}}"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(node_disk_writes_completed_total[5m])",
+          "legendFormat": "writes · {{device}}"
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "type": "timeseries",
+      "title": "Estimated container OOM events · 1h",
+      "description": "cAdvisor OOM events on Linux. Docker Desktop uses observed OOM kills from cgroup v2 memory.events.local. Container labels are short IDs on Desktop. Prometheus extrapolates counter increases across the window.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 269
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Exporter or metric unavailable"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(name) (increase(container_oom_events_total{name!=\"\"}[1h])) or (sum by(name) (increase(desktop_container_oom_kills_total[1h])) and on() (time() - max(desktop_cgroups_sample_timestamp_seconds) < 45))",
+          "legendFormat": "{{name}}"
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "type": "timeseries",
+      "title": "Container start changes · 1h",
+      "description": "Observed changes to the start timestamp per container name or ID. Recreated IDs are separate series.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 269
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Exporter or metric unavailable"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "changes((max by(name) (container_start_time_seconds{name!=\"\"}))[1h:15s])",
+          "legendFormat": "{{name}}"
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "type": "row",
+      "title": "Telemetry delivery · collector-wide · 5m",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 276,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 127,
+      "type": "timeseries",
+      "title": "Metrics · refusal and failure ratios",
+      "description": "Stage-specific failure rates. Retries and sampling prevent exact end-to-end loss accounting.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 0,
+        "y": 277
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "No signal traffic"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate(otelcol_receiver_refused_metric_points[5m])) or 0 * sum(rate(otelcol_receiver_accepted_metric_points[5m]))) / (((sum(rate(otelcol_receiver_accepted_metric_points[5m])) or vector(0)) + (sum(rate(otelcol_receiver_refused_metric_points[5m])) or vector(0))) > 0)",
+          "legendFormat": "receiver refused"
+        },
+        {
+          "refId": "B",
+          "expr": "(sum(rate(otelcol_exporter_send_failed_metric_points[5m])) or 0 * sum(rate(otelcol_exporter_sent_metric_points[5m]))) / (((sum(rate(otelcol_exporter_sent_metric_points[5m])) or vector(0)) + (sum(rate(otelcol_exporter_send_failed_metric_points[5m])) or vector(0))) > 0)",
+          "legendFormat": "export failed"
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "type": "timeseries",
+      "title": "Logs · refusal and failure ratios",
+      "description": "Stage-specific failure rates. Retries and sampling prevent exact end-to-end loss accounting.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 8,
+        "y": 277
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "No signal traffic"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate(otelcol_receiver_refused_log_records[5m])) or 0 * sum(rate(otelcol_receiver_accepted_log_records[5m]))) / (((sum(rate(otelcol_receiver_accepted_log_records[5m])) or vector(0)) + (sum(rate(otelcol_receiver_refused_log_records[5m])) or vector(0))) > 0)",
+          "legendFormat": "receiver refused"
+        },
+        {
+          "refId": "B",
+          "expr": "(sum(rate(otelcol_exporter_send_failed_log_records[5m])) or 0 * sum(rate(otelcol_exporter_sent_log_records[5m]))) / (((sum(rate(otelcol_exporter_sent_log_records[5m])) or vector(0)) + (sum(rate(otelcol_exporter_send_failed_log_records[5m])) or vector(0))) > 0)",
+          "legendFormat": "export failed"
+        }
+      ]
+    },
+    {
+      "id": 129,
+      "type": "timeseries",
+      "title": "Traces · refusal and failure ratios",
+      "description": "Stage-specific failure rates. Retries and sampling prevent exact end-to-end loss accounting.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 277
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "No signal traffic"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(rate(otelcol_receiver_refused_spans[5m])) or 0 * sum(rate(otelcol_receiver_accepted_spans[5m]))) / (((sum(rate(otelcol_receiver_accepted_spans[5m])) or vector(0)) + (sum(rate(otelcol_receiver_refused_spans[5m])) or vector(0))) > 0)",
+          "legendFormat": "receiver refused"
+        },
+        {
+          "refId": "B",
+          "expr": "(sum(rate(otelcol_exporter_send_failed_spans[5m])) or 0 * sum(rate(otelcol_exporter_sent_spans[5m]))) / (((sum(rate(otelcol_exporter_sent_spans[5m])) or vector(0)) + (sum(rate(otelcol_exporter_send_failed_spans[5m])) or vector(0))) > 0)",
+          "legendFormat": "export failed"
+        }
+      ]
+    },
+    {
+      "id": 130,
+      "type": "timeseries",
+      "title": "Pending and firing alert instances · stack",
+      "description": "Counts every alert instance per state, severity, environment and name. Stack groups alerts without an environment label.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 284
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "No active alerts",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "showPoints": "always",
+            "pointSize": 4
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count by (alertname, severity, deployment_environment, alertstate) (label_replace(ALERTS, \"deployment_environment\", \"stack\", \"deployment_environment\", \"^$\"))",
+          "legendFormat": "{{alertstate}} · {{severity}} · {{deployment_environment}} · {{alertname}}"
+        }
+      ]
+    },
+    {
+      "id": 131,
+      "type": "stat",
+      "title": "Metrics · last intake age",
+      "description": "Collector-wide time since last observed increase, sampled every 15s over one hour. Idle signals can age normally. Missing observations may also reflect scrape gaps.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 291,
+        "h": 4,
+        "w": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "N/A · no increase observed in 1h",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 45
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - max(max_over_time((timestamp(otelcol_receiver_accepted_metric_points) and (idelta(otelcol_receiver_accepted_metric_points[1m]) > 0))[1h:15s]))",
+          "legendFormat": "Metrics",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 132,
+      "type": "stat",
+      "title": "Logs · last intake age",
+      "description": "Collector-wide time since last observed increase, sampled every 15s over one hour. Idle signals can age normally. Missing observations may also reflect scrape gaps.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 291,
+        "h": 4,
+        "w": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "N/A · no increase observed in 1h",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 45
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - max(max_over_time((timestamp(otelcol_receiver_accepted_log_records) and (idelta(otelcol_receiver_accepted_log_records[1m]) > 0))[1h:15s]))",
+          "legendFormat": "Logs",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 133,
+      "type": "stat",
+      "title": "Traces · last intake age",
+      "description": "Collector-wide time since last observed increase, sampled every 15s over one hour. Idle signals can age normally. Missing observations may also reflect scrape gaps.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 291,
+        "h": 4,
+        "w": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "N/A · no increase observed in 1h",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 45
+              },
+              {
+                "color": "red",
+                "value": 90
+              }
+            ]
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - max(max_over_time((timestamp(otelcol_receiver_accepted_spans) and (idelta(otelcol_receiver_accepted_spans[1m]) > 0))[1h:15s]))",
+          "legendFormat": "Traces",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    },
+    {
+      "id": 134,
+      "type": "timeseries",
+      "title": "Rolling scrape coverage · 1h",
+      "description": "Share of 30-second windows in the last hour with a successful scrape. This measures target availability, not event completeness.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 295,
+        "h": 7,
+        "w": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Exporter or metric unavailable"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "avg_over_time((max(max_over_time(up{job=\"otel-collector-metrics\"}[30s])) or vector(0))[1h:30s])",
+          "legendFormat": "otel-collector-metrics"
+        },
+        {
+          "refId": "B",
+          "expr": "avg_over_time((max(max_over_time(up{job=\"otel-collector-self\"}[30s])) or vector(0))[1h:30s])",
+          "legendFormat": "otel-collector-self"
+        },
+        {
+          "refId": "C",
+          "expr": "avg_over_time((max(max_over_time(up{job=\"tempo\"}[30s])) or vector(0))[1h:30s])",
+          "legendFormat": "tempo"
+        }
+      ]
+    },
+    {
+      "id": 135,
+      "type": "timeseries",
+      "title": "Container working set",
+      "description": "Container labels are short IDs on Docker Desktop. No CPU or memory limit required.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 295,
+        "h": 7,
+        "w": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "Exporter or metric unavailable"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "container_memory_working_set_bytes{name!=\"\"}",
+          "legendFormat": "{{name}}"
+        }
+      ]
+    },
+    {
+      "id": 136,
+      "type": "timeseries",
+      "title": "Container CPU usage",
+      "description": "Container labels are short IDs on Docker Desktop. No CPU or memory limit required.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 295,
+        "h": 7,
+        "w": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: cores",
+          "noValue": "Exporter or metric unavailable"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by(name) (rate(container_cpu_usage_seconds_total{name!=\"\"}[5m]))",
+          "legendFormat": "{{name}}"
+        }
+      ]
+    },
+    {
+      "id": 137,
+      "type": "stat",
+      "title": "Heartbeat coverage for SLO windows · 99% required",
+      "description": "Share of five-minute evaluations with an application heartbeat less than 90s old in each SLO window. Coverage alone does not establish availability. Request traffic and evaluated rules are also required.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus-ds"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 302,
+        "w": 24,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "N/A · no heartbeat samples",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0.99
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "special",
+              "options": {
+                "match": "null",
+                "result": {
+                  "text": "N/A · no heartbeat samples",
+                  "color": "text",
+                  "index": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "clamp_max(count_over_time((max(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)))[24h:5m]) / 288, 1)",
+          "legendFormat": "24h",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "expr": "clamp_max(count_over_time((max(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)))[7d:5m]) / 2016, 1)",
+          "legendFormat": "7d",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "expr": "clamp_max(count_over_time((max(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"} and (time() - timestamp(agent_process_uptime_seconds{service_name=~\"$service\",deployment_environment=~\"$env\"}) < 90)))[30d:5m]) / 8640, 1)",
+          "legendFormat": "30d",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "textMode": "value_and_name",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      }
+    }
+  ]
+}

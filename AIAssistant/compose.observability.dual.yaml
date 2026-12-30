@@ -1,0 +1,25 @@
+# Append after compose.observability.app.yaml and compose.observability.production.yaml.
+services:
+  ai-assistant:
+    environment:
+      AGENT_TRACE_PAYLOADS: "0"
+      AGENT_TRACE_MODEL: "${AGENT_TRACE_MODEL:-}"
+      AGENT_MODEL_PRICES_USD: "${AGENT_MODEL_PRICES_USD:-}"
+      AGENT_CLOUD_TRACE_CONTENT: "${AGENT_CLOUD_TRACE_CONTENT:-0}"
+      LANGSMITH_TRACING: "false"
+      LANGCHAIN_TRACING_V2: "false"
+      LANGSMITH_API_KEY: ""
+      LANGCHAIN_API_KEY: ""
+  otel-collector:
+    command: ["--config=/etc/otelcol-contrib/config.yaml", "--config=/etc/otelcol-contrib/dual.yaml"]
+    volumes:
+      - ./observability/otel-collector/dual.yaml:/etc/otelcol-contrib/dual.yaml:ro
+    environment:
+      AGENT_CLOUD_TRACE_CONTENT: "${AGENT_CLOUD_TRACE_CONTENT:-0}"
+    secrets: [langfuse, langsmith]
+
+secrets:
+  langfuse:
+    file: ${LANGFUSE_HEADERS_FILE:?Provide Langfuse header file outside the checkout}
+  langsmith:
+    file: ${LANGSMITH_HEADERS_FILE:?Provide LangSmith header file outside the checkout}

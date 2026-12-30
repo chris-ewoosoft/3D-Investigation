@@ -1,0 +1,715 @@
+groups:
+  - name: ai-assistant-recording
+    interval: 30s
+    rules:
+      # Exclude probes from both sides. Supply 0 errors only for active
+      # series, so quiet services do not report 100% availability.
+      - record: ai_assistant:http_requests:rate5m
+        expr: sum by (service_name, deployment_environment, route, status) (rate(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics"}[5m]))
+
+      - record: ai_assistant:http_errors_4xx_ratio:5m
+        expr: |
+          (sum by (service_name, deployment_environment) (ai_assistant:http_requests:rate5m{status=~"4.."})
+           or 0 * sum by (service_name, deployment_environment) (ai_assistant:http_requests:rate5m))
+          / (sum by (service_name, deployment_environment) (ai_assistant:http_requests:rate5m) > 0)
+
+      - record: ai_assistant:http_errors_5xx_ratio:5m
+        expr: |
+          (sum by (service_name, deployment_environment) (ai_assistant:http_requests:rate5m{status=~"5.."})
+           or 0 * sum by (service_name, deployment_environment) (ai_assistant:http_requests:rate5m))
+          / (sum by (service_name, deployment_environment) (ai_assistant:http_requests:rate5m) > 0)
+
+      - record: ai_assistant:http_availability_ratio:5m
+        expr: |
+          1 - ai_assistant:http_errors_5xx_ratio:5m
+
+      - record: ai_assistant:http_latency_p50_seconds:5m
+        expr: |
+          histogram_quantile(
+            0.50,
+            sum by (le, service_name, deployment_environment) (
+              rate(agent_http_request_duration_seconds_bucket{route!~"/health|/livez|/readyz|/metrics|unmatched"}[5m])
+            )
+          )
+
+      - record: ai_assistant:http_latency_p95_seconds:5m
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le, service_name, deployment_environment) (
+              rate(agent_http_request_duration_seconds_bucket{route!~"/health|/livez|/readyz|/metrics|unmatched"}[5m])
+            )
+          )
+
+      - record: ai_assistant:http_latency_p99_seconds:5m
+        expr: |
+          histogram_quantile(
+            0.99,
+            sum by (le, service_name, deployment_environment) (
+              rate(agent_http_request_duration_seconds_bucket{route!~"/health|/livez|/readyz|/metrics|unmatched"}[5m])
+            )
+          )
+
+      - record: ai_assistant:llm_error_ratio:5m
+        expr: |
+          (sum by (service_name, deployment_environment, mode) (rate(agent_llm_requests_total{outcome="error"}[5m]))
+           or 0 * sum by (service_name, deployment_environment, mode) (rate(agent_llm_requests_total[5m])))
+          / (sum by (service_name, deployment_environment, mode) (rate(agent_llm_requests_total[5m])) > 0)
+
+      - record: ai_assistant:llm_latency_p95_seconds:5m
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le, service_name, deployment_environment, mode) (rate(agent_llm_request_duration_seconds_bucket[5m]))
+          )
+
+      - record: ai_assistant:llm_ttft_p95_seconds:5m
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le, service_name, deployment_environment, mode) (rate(agent_llm_ttft_seconds_bucket[5m]))
+          )
+
+      - record: ai_assistant:tokens_per_second:5m
+        expr: sum by (service_name, deployment_environment, type) (rate(agent_tokens_total[5m]))
+
+      - record: ai_assistant:tool_error_ratio:5m
+        expr: |
+          (sum by (service_name, deployment_environment, tool) (rate(agent_tool_calls_total{outcome="error"}[5m]))
+           or 0 * sum by (service_name, deployment_environment, tool) (rate(agent_tool_calls_total[5m])))
+          / (sum by (service_name, deployment_environment, tool) (rate(agent_tool_calls_total[5m])) > 0)
+
+      - record: ai_assistant:tool_latency_p95_seconds:5m
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le, service_name, deployment_environment, tool) (rate(agent_tool_duration_seconds_bucket[5m]))
+          )
+
+      - record: ai_assistant:process_cpu_cores:5m
+        expr: sum by (service_name, deployment_environment) (rate(agent_process_cpu_seconds_total[5m]))
+
+      # Derived from Tempo metrics_generator (uses `service` label natively).
+      - record: ai_assistant:trace_span_rate:5m
+        expr: sum by (service, deployment_environment, span_name, status_code) (rate(traces_spanmetrics_calls_total[5m]))
+
+      - record: ai_assistant:trace_error_ratio:5m
+        expr: |
+          (sum by (service, deployment_environment) (rate(traces_spanmetrics_calls_total{status_code="STATUS_CODE_ERROR"}[5m]))
+           or 0 * sum by (service, deployment_environment) (rate(traces_spanmetrics_calls_total[5m])))
+          / (sum by (service, deployment_environment) (rate(traces_spanmetrics_calls_total[5m])) > 0)
+
+      - record: ai_assistant:trace_latency_p95_seconds:5m
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le, service, deployment_environment, span_name) (rate(traces_spanmetrics_latency_bucket[5m]))
+          )
+
+      - record: ai_assistant:gpu_vram_usage_ratio
+        expr: |
+          (
+            agent_gpu_memory_used_bytes
+            /
+            clamp_min(agent_gpu_memory_total_bytes, 1)
+          )
+          or
+          (
+            DCGM_FI_DEV_FB_USED
+            /
+            clamp_min(DCGM_FI_DEV_FB_USED + DCGM_FI_DEV_FB_FREE, 1)
+          )
+
+      - record: ai_assistant:disk_free_ratio
+        expr: |
+          (
+            (agent_disk_free_bytes{target="data"} and (time() - timestamp(agent_disk_free_bytes{target="data"}) < 90))
+            /
+            clamp_min(agent_disk_total_bytes{target="data"}, 1)
+          )
+          or
+          (
+            node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}
+            /
+            clamp_min(node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs"}, 1)
+          )
+
+  - name: ai-assistant-slo
+    rules:
+      - alert: HighThrottleRate
+        expr: sum by (service_name, deployment_environment, surface) (rate(agent_http_throttled_total[5m])) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanize $value }}/s"
+          summary: "High admission throttle rate on {{ $labels.surface }}"
+          description: "Requests refused by the admission governor (429/503 run_budget) exceed 0.5/s over 5m."
+
+      - alert: High4xxErrorRatio
+        expr: |
+          ai_assistant:http_errors_4xx_ratio:5m > 0.10
+          and sum by (service_name, deployment_environment) (ai_assistant:http_requests:rate5m) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizePercentage $value }}"
+          summary: "AI Assistant 4xx error ratio above 10%"
+          description: "HTTP 4xx error ratio has exceeded 10% for 5 minutes (with active traffic > 0.05 req/s)."
+
+      - alert: High503Rate
+        expr: sum by (service_name, deployment_environment) (rate(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics",status="503"}[5m])) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanize $value }}/s"
+          summary: "Elevated HTTP 503 overload responses"
+          description: "503 responses exceed 0.1/s over 5m; investigate run budget saturation or unloaded LLM."
+
+      - alert: High5xxErrorRatio
+        expr: |
+          ai_assistant:http_errors_5xx_ratio:5m > 0.01
+          and sum by (service_name, deployment_environment) (ai_assistant:http_requests:rate5m) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          value: "{{ humanizePercentage $value }}"
+          summary: "AI Assistant 5xx error ratio above 1%"
+          description: "HTTP 5xx error ratio has exceeded 1% for 5 minutes (with active traffic > 0.05 req/s)."
+
+      - alert: HighProbeP95Latency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (service_name, deployment_environment, le, route) (rate(agent_http_request_duration_seconds_bucket{route=~"/health|/livez|/readyz|/metrics"}[5m]))
+          ) > 0.5
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizeDuration $value }}"
+          summary: "Slow health/readiness probe on {{ $labels.route }}"
+          description: "Probe p95 latency exceeded 500ms for 3 minutes."
+
+      - alert: HighHttpP95Latency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (service_name, deployment_environment, le, route) (rate(agent_http_request_duration_seconds_bucket{route!~"/health|/livez|/readyz|/metrics|/v1/agent/execute|/v1/chat/completions|unmatched"}[5m]))
+          ) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizeDuration $value }}"
+          summary: "High HTTP p95 latency on {{ $labels.route }}"
+          description: "Non-agent HTTP p95 latency exceeded 10s for 5 minutes."
+
+      - alert: HighAgentP95Latency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (service_name, deployment_environment, le, route) (rate(agent_http_request_duration_seconds_bucket{route=~"/v1/agent/execute|/v1/chat/completions"}[5m]))
+          ) > 120
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizeDuration $value }}"
+          summary: "High agentic/chat p95 latency on {{ $labels.route }}"
+          description: "Agent/chat p95 latency exceeded 120s for 5 minutes."
+
+      - alert: HighLlmTtftP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (service_name, deployment_environment, le, mode) (rate(agent_llm_ttft_seconds_bucket[5m]))
+          ) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizeDuration $value }}"
+          summary: "High LLM time-to-first-token p95 in mode {{ $labels.mode }}"
+          description: "Streaming LLM TTFT p95 exceeded 10s for 5 minutes."
+
+      - alert: HighToolErrorRate
+        expr: |
+          ai_assistant:tool_error_ratio:5m > 0.10
+          and sum by (service_name, deployment_environment, tool) (rate(agent_tool_calls_total[5m])) > 0.01
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizePercentage $value }}"
+          summary: "High error ratio for tool {{ $labels.tool }}"
+          description: "Tool error ratio exceeded 10% over 5 minutes (with active calls > 0.01/s)."
+
+      - alert: HighSchemaErrorRate
+        expr: sum by (service_name, deployment_environment, tool) (rate(agent_schema_errors_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanize $value }}/s"
+          summary: "Elevated tool schema rejection rate for {{ $labels.tool }}"
+          description: "Rejected tool call schemas exceeded 0.05/s over 5 minutes."
+
+      - alert: HighCancelRecoveryLatency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (service_name, deployment_environment, le) (rate(agent_recovery_seconds_bucket[5m]))
+          ) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizeDuration $value }}"
+          summary: "Cancel recovery p95 exceeded 2s SLO"
+          description: "Cancel-to-stop p95 latency exceeded the 2s target documented in Docs/RUNBOOK.md."
+
+      - alert: HighLlmErrorRate
+        expr: |
+          ai_assistant:llm_error_ratio:5m > 0.10
+          and sum by (service_name, deployment_environment, mode) (rate(agent_llm_requests_total[5m])) > 0.01
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizePercentage $value }}"
+          summary: "High LLM completion error ratio in mode {{ $labels.mode }}"
+          description: "LLM error ratio exceeded 10% over 5 minutes (with active calls > 0.01/s)."
+
+      - alert: HighTraceErrorRatio
+        expr: |
+          (
+            ai_assistant:trace_error_ratio:5m > 0.05
+          )
+          and sum by (service, deployment_environment) (rate(traces_spanmetrics_calls_total[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizePercentage $value }}"
+          summary: "High trace span error ratio on {{ $labels.service }}"
+          description: "Tempo spanmetrics error ratio exceeded 5% over 5 minutes (with active spans > 0.05/s)."
+
+      - alert: AIAssistantTelemetryAbsent
+        expr: |
+          absent_over_time(agent_process_uptime_seconds{service_name="ai-assistant"}[1h])
+          or (
+            max by (service_name, deployment_environment) (present_over_time(agent_process_uptime_seconds{service_name="ai-assistant"}[1h]))
+            unless max by (service_name, deployment_environment) (agent_process_uptime_seconds{service_name="ai-assistant"})
+          )
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          value: "{{ $value }}"
+          summary: "AI Assistant stopped exporting telemetry"
+          description: "No agent_process_uptime_seconds metric received for service_name=ai-assistant for 2 minutes."
+
+      - alert: OTelCollectorDown
+        expr: up{job=~"otel-collector-metrics|otel-collector-self"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          value: "{{ $value }}"
+          summary: "OpenTelemetry Collector scrape target is down"
+          description: "Prometheus cannot scrape {{ $labels.instance }} for more than 1 minute."
+
+      - alert: OTelCollectorExportFailures
+        expr: |
+          sum(rate(otelcol_exporter_send_failed_spans[5m])) > 0
+          or sum(rate(otelcol_exporter_send_failed_metric_points[5m])) > 0
+          or sum(rate(otelcol_exporter_send_failed_log_records[5m])) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanize $value }}/s"
+          summary: "OpenTelemetry Collector failed to export telemetry"
+          description: "Collector export failures detected. Check Tempo, Prometheus, Loki and any enabled Langfuse or LangSmith exporter by exporter label."
+
+      - alert: OTelCollectorRefusals
+        expr: |
+          sum by (receiver) (rate(otelcol_receiver_refused_spans[5m])) > 0
+          or sum by (receiver) (rate(otelcol_receiver_refused_metric_points[5m])) > 0
+          or sum by (receiver) (rate(otelcol_receiver_refused_log_records[5m])) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanize $value }}/s"
+          summary: "Collector receiver {{ $labels.receiver }} is refusing telemetry"
+
+      - alert: AlertmanagerDown
+        expr: up{job="alertmanager"} == 0 or absent(up{job="alertmanager"})
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          value: "{{ $value }}"
+          summary: "Alertmanager scrape failed. Check notification delivery immediately."
+
+      - alert: AlertDeliveryFailures
+        expr: |
+          sum(rate(alertmanager_notifications_failed_total[5m])) > 0
+          or sum(rate(prometheus_notifications_errors_total[5m])) > 0
+          or sum(rate(loki_prometheus_notifications_errors_total[5m])) > 0
+          or sum(rate(prometheus_notifications_dropped_total[5m])) > 0
+          or sum(rate(loki_prometheus_notifications_dropped_total[5m])) > 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          value: "{{ humanize $value }}/s"
+          summary: "Failed alert delivery. Check Alertmanager and the configured receiver."
+
+      - alert: RuleEvaluationFailures
+        expr: |
+          sum by (job) (rate({__name__=~"(loki_)?prometheus_rule_evaluation_failures_total"}[5m])) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanize $value }}/s"
+          summary: "Rule evaluation failed on {{ $labels.job }}"
+
+      - alert: OTelCollectorMemoryHigh
+        expr: otelcol_process_memory_rss > 320 * 1024 * 1024
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanize1024 $value }}B"
+          summary: "OpenTelemetry Collector RSS approaching memory_limiter (400 MiB)"
+          description: "Collector RSS exceeded 320 MiB for 5 minutes."
+
+      - alert: OTelCollectorQueueHigh
+        expr: (otelcol_exporter_queue_size / clamp_min(otelcol_exporter_queue_capacity, 1)) > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizePercentage $value }}"
+          summary: "OpenTelemetry Collector exporter queue saturation on {{ $labels.exporter }}"
+          description: "Exporter queue utilization exceeded 80% for 5 minutes."
+
+      - alert: TracePipelineLoss
+        expr: |
+          sum(rate(otelcol_processor_tail_sampling_sampling_trace_dropped_too_early[5m])) > 0
+          or sum(rate(tempo_metrics_generator_registry_series_limited_total[5m])) > 0
+          or sum(rate(tempo_metrics_generator_registry_collections_failed_total[5m])) > 0
+          or sum(rate(tempo_metrics_generator_processor_local_blocks_failed_flushes_total[5m])) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanize $value }}/s"
+          summary: "TraceQL or span metrics may be incomplete"
+          description: "Inspect Collector tail sampling, Tempo series limits, collection and local-block flush errors."
+
+      - alert: TempoDown
+        expr: up{job="tempo"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          value: "{{ $value }}"
+          summary: "Grafana Tempo scrape target is down"
+          description: "Prometheus cannot scrape tempo:3200/metrics for more than 1 minute."
+
+      - alert: TempoDiscardedSpans
+        expr: sum by (reason) (rate(tempo_discarded_spans_total[5m])) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanize $value }}/s"
+          summary: "Tempo is discarding spans ({{ $labels.reason }})"
+          description: "Tempo distributor/ingester discarded spans for reason {{ $labels.reason }}."
+
+      - alert: TempoIngesterFlushFailures
+        expr: sum(rate(tempo_ingester_flush_failed_retries_total[5m])) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanize $value }}/s"
+          summary: "Tempo ingester flush retries failing"
+          description: "Tempo failed to flush trace blocks to storage after retries; check disk/permissions."
+
+      - alert: TempoMetricsGeneratorSeriesHigh
+        expr: max(tempo_metrics_generator_registry_active_series) > 80000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ $value }}"
+          summary: "Tempo metrics-generator active series count is high"
+          description: "Active span-metrics/service-graph series exceeded 80k; check span dimension cardinality."
+
+      - alert: LokiDown
+        expr: up{job="loki"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          value: "{{ $value }}"
+          summary: "Grafana Loki scrape target is down"
+          description: "Prometheus cannot scrape loki:3100/metrics for more than 1 minute."
+
+      - alert: LokiDiscardedSamples
+        expr: sum by (reason) (rate(loki_discarded_samples_total[5m])) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanize $value }}/s"
+          summary: "Loki is discarding log samples ({{ $labels.reason }})"
+          description: "Loki rejected log lines for reason {{ $labels.reason }}; check ingestion limits or timestamps."
+
+  - name: ai-assistant-infrastructure
+    rules:
+      - alert: ProcessMemoryHigh
+        expr: max by (service_name, deployment_environment) (agent_process_resident_memory_bytes and (time() - timestamp(agent_process_resident_memory_bytes) < 90)) > 6 * 1024 * 1024 * 1024
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanize1024 $value }}B"
+          summary: "AI Assistant RSS exceeded 6 GiB"
+          description: "Process resident memory for {{ $labels.service_name }} stayed above 6 GiB for 5 minutes."
+
+      - alert: ProcessOpenFdsHigh
+        expr: max by (service_name, deployment_environment) (agent_process_open_fds and (time() - timestamp(agent_process_open_fds) < 90)) > 1024
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ $value }}"
+          summary: "AI Assistant open FDs/handles exceeded 1024"
+          description: "Open descriptor/handle count for {{ $labels.service_name }} stayed above 1024 for 5 minutes."
+
+      - alert: ContainerMemoryNearLimit
+        expr: |
+          (
+            container_memory_working_set_bytes{name!=""}
+            /
+            clamp_min(container_spec_memory_limit_bytes{name!=""}, 1) > 0.90
+          )
+          and container_spec_memory_limit_bytes{name!=""} > 0
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizePercentage $value }}"
+          summary: "Container {{ $labels.name }} memory near cgroup limit (> 90%)"
+          description: "Working set memory is above 90% of its configured limit; OOM kill risk."
+
+      - alert: ContainerCpuThrottlingHigh
+        expr: |
+          (
+            rate(container_cpu_cfs_throttled_periods_total{name!=""}[5m])
+            /
+            clamp_min(rate(container_cpu_cfs_periods_total{name!=""}[5m]), 1e-9) > 0.25
+          )
+          and rate(container_cpu_cfs_periods_total{name!=""}[5m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizePercentage $value }}"
+          summary: "Container {{ $labels.name }} experiencing high CPU throttling"
+          description: "Over 25% of CFS periods are throttled for 5 minutes."
+
+      - alert: HostExporterDown
+        expr: up{job=~"node-exporter|cadvisor"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ $value }}"
+          summary: "{{ $labels.job }} cannot be scraped on {{ $labels.instance }}"
+
+      - alert: ContainerOOM
+        expr: (sum by (instance, name) (increase(container_oom_events_total{name!=""}[10m])) or (sum by (instance, name) (increase(desktop_container_oom_kills_total[10m])) and on(instance) (time() - desktop_cgroups_sample_timestamp_seconds < 45))) > 0
+        labels:
+          severity: critical
+        annotations:
+          value: "{{ $value }}"
+          summary: "OOM event in {{ $labels.name }} on {{ $labels.instance }}"
+
+      - alert: GpuThermalThrottling
+        expr: |
+          (agent_gpu_thermal_hw == 1) or (agent_gpu_thermal_sw == 1)
+          or (rate(DCGM_FI_DEV_THERMAL_VIOLATION[5m]) > 100000)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ $value }}"
+          summary: "Sustained thermal slowdown on GPU {{ $labels.gpu }}"
+          description: "Active thermal flag or more than 100 ms throttled per second over 5m."
+
+      - alert: HighGpuVramUsage
+        expr: ai_assistant:gpu_vram_usage_ratio > 0.90
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizePercentage $value }}"
+          summary: "High GPU VRAM usage"
+          description: "GPU VRAM utilization exceeded 90% for 3 minutes; risk of OOM or CPU offload spike."
+
+      - alert: HighGpuTemperature
+        expr: (agent_gpu_temperature_celsius > 85) or (DCGM_FI_DEV_GPU_TEMP > 85)
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ $value }} °C"
+          summary: "High GPU temperature"
+          description: "GPU temperature exceeded 85°C for 2 minutes."
+
+      - alert: LowDiskSpace
+        expr: ai_assistant:disk_free_ratio < 0.15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ humanizePercentage $value }}"
+          summary: "Low disk space (< 15% free)"
+          description: "Available disk space dropped below 15% for 5 minutes."
+
+      # Require 90% of six hours at the configured 15s scrape interval.
+      - alert: DiskFillingFast
+        expr: |
+          ((predict_linear(agent_disk_free_bytes{target="data"}[6h], 24 * 3600)
+             and (count_over_time(agent_disk_free_bytes{target="data"}[6h]) >= 1296)
+             and (time() - timestamp(agent_disk_free_bytes{target="data"}) < 90)) < 0)
+          or
+          ((predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}[6h], 24 * 3600)
+             and (count_over_time(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}[6h]) >= 1296)
+             and (time() - timestamp(node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs"}) < 90)) < 0)
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ $value }}"
+          summary: "Disk predicted to fill within 24 hours"
+          description: "Linear forecast based on the last 6h predicts disk exhaustion within 24 hours."
+
+  # Request-based availability objective 99.9%, rolling 30 days.
+  - name: ai-assistant-budget
+    interval: 1m
+    rules:
+      - record: ai_assistant:slo_requests:5m
+        expr: sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics"}[5m]))
+
+      - record: ai_assistant:slo_failures:5m
+        expr: |
+          sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics",status=~"5.."}[5m]))
+          or 0 * ai_assistant:slo_requests:5m
+
+      - record: ai_assistant:slo_burn:5m
+        expr: ai_assistant:slo_failures:5m / (ai_assistant:slo_requests:5m > 0) / 0.001
+
+      - record: ai_assistant:slo_requests:30m
+        expr: sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics"}[30m]))
+
+      - record: ai_assistant:slo_failures:30m
+        expr: |
+          sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics",status=~"5.."}[30m]))
+          or 0 * ai_assistant:slo_requests:30m
+
+      - record: ai_assistant:slo_burn:30m
+        expr: ai_assistant:slo_failures:30m / (ai_assistant:slo_requests:30m > 0) / 0.001
+
+      - record: ai_assistant:slo_requests:1h
+        expr: sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics"}[1h]))
+
+      - record: ai_assistant:slo_failures:1h
+        expr: |
+          sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics",status=~"5.."}[1h]))
+          or 0 * ai_assistant:slo_requests:1h
+
+      - record: ai_assistant:slo_burn:1h
+        expr: ai_assistant:slo_failures:1h / (ai_assistant:slo_requests:1h > 0) / 0.001
+
+      - record: ai_assistant:slo_requests:6h
+        expr: sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics"}[6h]))
+
+      - record: ai_assistant:slo_failures:6h
+        expr: |
+          sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics",status=~"5.."}[6h]))
+          or 0 * ai_assistant:slo_requests:6h
+
+      - record: ai_assistant:slo_burn:6h
+        expr: ai_assistant:slo_failures:6h / (ai_assistant:slo_requests:6h > 0) / 0.001
+
+      - alert: AvailabilityBudgetFastBurn
+        expr: |
+          ai_assistant:slo_burn:1h > 14.4
+          and ai_assistant:slo_burn:5m > 14.4
+          and ai_assistant:slo_requests:1h >= 100
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          value: "{{ $value }}"
+          summary: "HTTP error budget burning above 14.4x on both 1h and 5m"
+
+      - alert: AvailabilityBudgetSlowBurn
+        expr: |
+          ai_assistant:slo_burn:6h > 6
+          and ai_assistant:slo_burn:30m > 6
+          and ai_assistant:slo_requests:6h >= 100
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          value: "{{ $value }}"
+          summary: "HTTP error budget burning above 6x on both 6h and 30m"
+
+  - name: ai-assistant-long-windows
+    interval: 15m
+    rules:
+      - record: ai_assistant:slo_requests:24h
+        expr: sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics"}[24h]))
+
+      - record: ai_assistant:slo_failures:24h
+        expr: |
+          sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics",status=~"5.."}[24h]))
+          or 0 * ai_assistant:slo_requests:24h
+
+      - record: ai_assistant:slo_burn:24h
+        expr: ai_assistant:slo_failures:24h / (ai_assistant:slo_requests:24h > 0) / 0.001
+
+      - record: ai_assistant:slo_requests:7d
+        expr: sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics"}[7d]))
+
+      - record: ai_assistant:slo_failures:7d
+        expr: |
+          sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics",status=~"5.."}[7d]))
+          or 0 * ai_assistant:slo_requests:7d
+
+      - record: ai_assistant:slo_burn:7d
+        expr: ai_assistant:slo_failures:7d / (ai_assistant:slo_requests:7d > 0) / 0.001
+
+      - record: ai_assistant:slo_requests:30d
+        expr: sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics"}[30d]))
+
+      - record: ai_assistant:slo_failures:30d
+        expr: |
+          sum by (service_name, deployment_environment) (increase(agent_http_requests_total{route!~"/health|/livez|/readyz|/metrics",status=~"5.."}[30d]))
+          or 0 * ai_assistant:slo_requests:30d
+
+      - record: ai_assistant:slo_burn:30d
+        expr: ai_assistant:slo_failures:30d / (ai_assistant:slo_requests:30d > 0) / 0.001

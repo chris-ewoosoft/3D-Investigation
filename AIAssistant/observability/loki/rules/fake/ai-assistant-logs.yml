@@ -1,0 +1,111 @@
+groups:
+  - name: ai-assistant-logs
+    interval: 1m
+    rules:
+      - alert: HighErrorLogRate
+        expr: |
+          sum by (service_name, deployment_environment) (
+            rate({service_name="ai-assistant"} | severity_text=~"ERROR|CRITICAL|FATAL" [5m])
+          ) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated ERROR/CRITICAL/FATAL log rate for {{ $labels.service_name }}"
+          description: "ERROR/CRITICAL/FATAL logs exceeded 0.1/s over 5 minutes."
+
+      - alert: UnhandledExceptionBurst
+        expr: |
+          sum by (service_name, deployment_environment) (
+            count_over_time({service_name="ai-assistant"} |~ "(?i)(traceback|unhandled exception)" [5m])
+          ) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Traceback or unhandled exception detected in {{ $labels.service_name }}"
+          description: "At least one traceback/unhandled exception appeared in logs within 5 minutes."
+
+      - alert: AuthFailureSpike
+        expr: |
+          sum by (service_name, deployment_environment) (
+            rate({service_name="ai-assistant"} |~ "(?i)(unauthorized|invalid token|forbidden|status[=: ]+(401|403))" [5m])
+          ) > 0.2
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated authentication/authorization failures in {{ $labels.service_name }}"
+          description: "Auth failures exceeded 0.2/s over 5 minutes."
+
+      - alert: ModelIntegrityErrorDetected
+        expr: |
+          sum by (service_name, deployment_environment) (
+            count_over_time({service_name="ai-assistant"} |~ "(ModelIntegrityError|does not match the pinned SHA-256)" [5m])
+          ) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Model integrity verification failed in {{ $labels.service_name }}"
+          description: "Pinned SHA-256 check failed (RUNBOOK 4.5); stop rollout immediately."
+
+      - alert: SandboxIsolationViolation
+        expr: |
+          sum by (service_name, deployment_environment) (
+            count_over_time({service_name="ai-assistant"} |~ "Sandbox isolation is required by policy" [5m])
+          ) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Sandbox isolation policy refusal in {{ $labels.service_name }}"
+          description: "Command execution refused because required container isolation is unavailable (RUNBOOK 4.4)."
+
+      - alert: CheckpointBackendUnavailable
+        expr: |
+          sum by (service_name, deployment_environment) (
+            count_over_time({service_name="ai-assistant"} |~ "Checkpoint backend unavailable" [5m])
+          ) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Checkpoint backend unavailable in {{ $labels.service_name }}"
+          description: "Checkpointer degraded or failed to initialize (RUNBOOK 4.3)."
+
+      - alert: ToolFailureLogSpike
+        expr: |
+          sum by (service_name, deployment_environment, tool, error_code) (
+            rate({service_name="ai-assistant"} |= "tool_event" | regexp `tool_event (?P<payload>\{.*\})` | line_format "{{.payload}}" | json tool="tool", error_code="error_code", ok="ok" | __error__="" | ok="false" | drop payload [5m])
+          ) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated tool audit failures for {{ $labels.tool }} ({{ $labels.error_code }})"
+          description: "Structured tool_event failures exceeded 0.1/s over 5 minutes."
+
+      - alert: OtlpExportDegraded
+        expr: |
+          sum by (service_name, deployment_environment) (
+            count_over_time({service_name="ai-assistant"} |~ "(OTLP collector unreachable|OTLP .* export failed)" [5m])
+          ) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "OTLP telemetry export degraded in {{ $labels.service_name }}"
+          description: "Application circuit breaker paused or failed OTLP export; check otel-collector."
+
+      - alert: HighLogIngestionVolume
+        expr: |
+          sum by (service_name, deployment_environment) (
+            bytes_rate({service_name="ai-assistant"}[5m])
+          ) > 5 * 1024 * 1024
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High log ingestion volume (> 5 MiB/s) for {{ $labels.service_name }}"
+          description: "Log volume exceeded 5 MiB/s for 5 minutes; investigate runaway logging loop."

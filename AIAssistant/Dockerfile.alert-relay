@@ -1,0 +1,19 @@
+FROM python:3.11-slim@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535
+WORKDIR /app
+COPY requirements-docker.lock .
+# Install only the relay's dependency closure with the application's pinned hashes.
+RUN python - <<'PY'
+from pathlib import Path
+packages = set("""
+fastapi starlette pydantic pydantic-core typing-extensions annotated-types typing-inspection
+annotated-doc anyio idna uvicorn click h11 opentelemetry-api importlib-metadata zipp
+exceptiongroup httpx httpcore certifi sniffio
+""".split())
+lines = Path("requirements-docker.lock").read_text().replace(chr(92) + "\n", " ").splitlines()
+Path("relay.lock").write_text("\n".join(line for line in lines if line.partition("==")[0] in packages))
+PY
+RUN python -m pip install --no-cache-dir --require-hashes -r relay.lock && python -m pip check
+COPY src/ai_assistant/ ai_assistant/
+RUN python -c "import ai_assistant.bootstrap.alert_relay, uvicorn"
+RUN mkdir -p /app/data && chown 1000:1000 /app/data
+USER 1000:1000

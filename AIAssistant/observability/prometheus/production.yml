@@ -1,0 +1,14 @@
+groups:
+  - name: ai-assistant-production
+    rules:
+      # Detect a cold start with only local/staging signals, even when no
+      # production series has ever existed in this Prometheus.
+      - alert: ProductionTelemetryAbsent
+        expr: absent(agent_process_uptime_seconds{service_name="ai-assistant",deployment_environment="production"})
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          value: "{{ $value }}"
+          summary: "No production AI Assistant uptime signal"
+          description: "Check OTLP export, the deployment.environment resource and the metrics scrape."

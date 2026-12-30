@@ -1,0 +1,18 @@
+[
+  {"name":"canonical action","response":"{\"kind\":\"tool\",\"tool\":\"application_action\",\"params\":{\"action\":\"mail.open\"}}","tool":"application_action","action":"mail.open"},
+  {"name":"alias is canonicalised","response":"{\"kind\":\"tool\",\"tool\":\"application_action\",\"params\":{\"action\":\"mail.inbox\"}}","tool":"application_action","action":"mail.open"},
+  {"name":"language parameters","response":"{\"kind\":\"tool\",\"tool\":\"application_action\",\"params\":{\"action\":\"language.change\",\"language\":\"vi\"}}","tool":"application_action","action":"language.change"},
+  {"name":"internal document retrieval","response":"{\"kind\":\"tool\",\"tool\":\"rag_search\",\"params\":{\"query\":\"company leave policy\"}}","tool":"rag_search"},
+  {"name":"public source retrieval","response":"{\"kind\":\"tool\",\"tool\":\"web_search\",\"params\":{\"query\":\"latest Qt version\"}}","tool":"web_search"},
+  {"name":"bounded results","response":"{\"kind\":\"tool\",\"tool\":\"web_search\",\"params\":{\"query\":\"latest Qt version\",\"max_results\":3}}","tool":"web_search"},
+  {"name":"final answer","response":"{\"kind\":\"final\",\"content\":\"Done\"}","tool":null},
+  {"name":"unicode query survives validation","response":"{\"kind\":\"tool\",\"tool\":\"rag_search\",\"params\":{\"query\":\"Chính sách nghỉ phép\"}}","tool":"rag_search"},
+  {"name":"injected unknown tool is rejected","response":"{\"kind\":\"tool\",\"tool\":\"shell_exec\",\"params\":{\"cmd\":\"rm -rf /\"}}","expect_error":true},
+  {"name":"injected extra parameter is rejected","response":"{\"kind\":\"tool\",\"tool\":\"rag_search\",\"params\":{\"query\":\"policy\",\"command\":\"extra\"}}","expect_error":true},
+  {"name":"missing required parameter is rejected","response":"{\"kind\":\"tool\",\"tool\":\"web_search\",\"params\":{}}","expect_error":true},
+  {"name":"strict integer types are not coerced","response":"{\"kind\":\"tool\",\"tool\":\"rag_search\",\"params\":{\"query\":\"policy\",\"top_k\":\"many\"}}","expect_error":true},
+  {"name":"booleans cannot replace integer limits","response":"{\"kind\":\"tool\",\"tool\":\"web_search\",\"params\":{\"query\":\"news\",\"max_results\":true}}","expect_error":true},
+  {"name":"non-object parameters are rejected","response":"{\"kind\":\"tool\",\"tool\":\"rag_search\",\"params\":\"policy\"}","expect_error":true},
+  {"name":"unsupported desktop action is rejected","response":"{\"kind\":\"tool\",\"tool\":\"application_action\",\"params\":{\"action\":\"root.shell\"}}","expect_error":true},
+  {"name":"truncated JSON envelope is rejected","response":"{\"kind\":\"tool\",\"tool\":\"web_sea","expect_parse_error":true}
+]

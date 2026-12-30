@@ -1,0 +1,33 @@
+# Loopback proxy. Only the application may retry an uncommitted inference.
+model_list:
+  - model_name: cpu-text
+    litellm_params:
+      model: openai/qt-text
+      api_base: http://127.0.0.1:4401/v1
+      api_key: os.environ/LOCAL_ENGINE_KEY
+  - model_name: cpu-vision
+    litellm_params:
+      model: openai/qt-vision
+      api_base: http://127.0.0.1:4402/v1
+      api_key: os.environ/LOCAL_ENGINE_KEY
+    model_info:
+      supports_vision: true
+  - model_name: gpu-auto
+    litellm_params:
+      model: openai/qt-gpu
+      api_base: http://127.0.0.1:4403/v1
+      api_key: os.environ/LOCAL_GPU_KEY
+    model_info:
+      supports_vision: true
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  trusted_proxy_ranges: []
+  disable_admin_ui: true
+litellm_settings:
+  set_verbose: false
+  turn_off_message_logging: true
+  num_retries: 0
+  request_timeout: 120
+router_settings:
+  num_retries: 0
+  disable_cooldowns: true

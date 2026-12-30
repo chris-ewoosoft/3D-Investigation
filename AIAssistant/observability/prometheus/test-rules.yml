@@ -1,0 +1,155 @@
+# Run with promtool test rules from this directory.
+rule_files: [alerts.yml, production.yml]
+evaluation_interval: 30s
+tests:
+  - name: isolate environments and exclude probes from both sides of the SLO
+    interval: 30s
+    input_series:
+      - series: 'agent_http_requests_total{service_name="ai-assistant",deployment_environment="production",route="/run",status="200"}'
+        values: '0+30x24'
+      - series: 'agent_http_requests_total{service_name="ai-assistant",deployment_environment="production",route="/readyz",status="503"}'
+        values: '0+30x24'
+      - series: 'agent_http_requests_total{service_name="ai-assistant",deployment_environment="staging",route="/run",status="500"}'
+        values: '0+3x24'
+      - series: 'agent_http_requests_total{service_name="ai-assistant",deployment_environment="staging",route="/health",status="200"}'
+        values: '0+3000x24'
+      - series: 'agent_http_requests_total{service_name="ai-assistant",deployment_environment="local",route="/run",status="200"}'
+        values: '0+0x24'
+      - series: 'agent_process_uptime_seconds{service_name="ai-assistant",deployment_environment="staging"}'
+        values: '0+30x24'
+      - series: 'agent_tool_calls_total{service_name="ai-assistant",deployment_environment="production",tool="inspect",outcome="success"}'
+        values: '0+30x24'
+      - series: 'traces_spanmetrics_calls_total{service="ai-assistant",deployment_environment="production",status_code="STATUS_CODE_ERROR"}'
+        values: '0+5x24'
+      - series: 'traces_spanmetrics_calls_total{service="ai-assistant",deployment_environment="production",status_code="STATUS_CODE_UNSET"}'
+        values: '0+5x24'
+      - series: 'otelcol_exporter_send_failed_spans{exporter="otlp/tempo"}'
+        values: '0+1x24'
+      - series: 'otelcol_receiver_refused_spans{receiver="otlp"}'
+        values: '0+1x24'
+      - series: 'otelcol_receiver_refused_log_records{receiver="otlp"}'
+        values: '0+0x24'
+    promql_expr_test:
+      - expr: 'ai_assistant:slo_burn:5m{deployment_environment="staging"}'
+        eval_time: 10m
+        exp_samples:
+          - labels: 'ai_assistant:slo_burn:5m{service_name="ai-assistant",deployment_environment="staging"}'
+            value: 1000
+      - expr: 'ai_assistant:slo_burn:5m{deployment_environment="local"}'
+        eval_time: 10m
+        exp_samples: []
+      - expr: ai_assistant:http_availability_ratio:5m
+        eval_time: 10m
+        exp_samples:
+          - labels: 'ai_assistant:http_availability_ratio:5m{service_name="ai-assistant",deployment_environment="production"}'
+            value: 1
+          - labels: 'ai_assistant:http_availability_ratio:5m{service_name="ai-assistant",deployment_environment="staging"}'
+            value: 0
+      - expr: ai_assistant:tool_error_ratio:5m
+        eval_time: 10m
+        exp_samples:
+          - labels: 'ai_assistant:tool_error_ratio:5m{service_name="ai-assistant",deployment_environment="production",tool="inspect"}'
+            value: 0
+      - expr: ai_assistant:trace_error_ratio:5m
+        eval_time: 10m
+        exp_samples:
+          - labels: 'ai_assistant:trace_error_ratio:5m{service="ai-assistant",deployment_environment="production"}'
+            value: 0.5
+      - expr: 'count(ALERTS{alertname=~"ProductionTelemetryAbsent|OTelCollectorExportFailures|OTelCollectorRefusals",alertstate="firing"})'
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 3
+    alert_rule_test:
+      - alertname: High5xxErrorRatio
+        eval_time: 10m
+        exp_alerts:
+          - exp_labels:
+              service_name: ai-assistant
+              deployment_environment: staging
+              severity: critical
+            exp_annotations:
+              value: "100%"
+              summary: "AI Assistant 5xx error ratio above 1%"
+              description: "HTTP 5xx error ratio has exceeded 1% for 5 minutes (with active traffic > 0.05 req/s)."
+
+  - name: sustained 2 percent errors exhaust both budgets then recover
+    interval: 1m
+    input_series:
+      - series: 'agent_http_requests_total{service_name="ai-assistant",deployment_environment="production",route="/run",status="200"}'
+        values: '0+98x65'
+      - series: 'agent_http_requests_total{service_name="ai-assistant",deployment_environment="production",route="/run",status="500"}'
+        values: '0+2x25 50+0x39'
+    promql_expr_test:
+      - expr: 'count(ALERTS{alertname=~"AvailabilityBudget.*",alertstate="firing"})'
+        eval_time: 24m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: 'ALERTS{alertname=~"AvailabilityBudget.*"}'
+        eval_time: 60m
+        exp_samples: []
+
+  - name: exporter outage and sustained thermal slowdown with a recent OOM
+    interval: 1m
+    input_series:
+      - series: 'up{job="cadvisor",instance="host"}'
+        values: '0+0x25'
+      - series: 'container_oom_events_total{name="worker",instance="host"}'
+        values: '0+0x5 1+0x19'
+      - series: 'agent_gpu_thermal_sw{gpu="0"}'
+        values: '1+0x25'
+      - series: 'DCGM_FI_DEV_THERMAL_VIOLATION{gpu="1"}'
+        values: '0+12000000x25'
+    promql_expr_test:
+      - expr: 'count(ALERTS{alertname=~"HostExporterDown|ContainerOOM|GpuThermalThrottling",alertstate="firing"})'
+        eval_time: 8m
+        exp_samples:
+          - labels: '{}'
+            value: 4
+      - expr: 'ALERTS{alertname="ContainerOOM"}'
+        eval_time: 20m
+        exp_samples: []
+
+  - name: ignore stale process gauges after restart and detect Desktop OOM kills
+    interval: 30s
+    input_series:
+      - series: 'agent_process_open_fds{service_instance_id="old"}'
+        values: '1455+0x12'
+      - series: 'agent_process_resident_memory_bytes{service_instance_id="old"}'
+        values: '7238053888+0x12'
+      - series: 'agent_process_open_fds{service_instance_id="new"}'
+        values: '_ _ _ _ _ _ _ _ _ _ _ _ 952+0x6'
+      - series: 'desktop_container_oom_kills_total{name="worker",instance="desktop"}'
+        values: '0+0x14 1+0x3'
+      - series: 'desktop_cgroups_sample_timestamp_seconds{instance="desktop"}'
+        values: '0+30x18'
+    promql_expr_test:
+      - expr: 'count(ALERTS{alertname=~"ProcessMemoryHigh|ProcessOpenFdsHigh",alertstate="firing"})'
+        eval_time: 6m
+        exp_samples:
+          - labels: '{}'
+            value: 2
+      - expr: 'ALERTS{alertname=~"ProcessMemoryHigh|ProcessOpenFdsHigh"}'
+        eval_time: 8m
+        exp_samples: []
+      - expr: 'count(ALERTS{alertname="ContainerOOM",name="worker"})'
+        eval_time: 8m
+        exp_samples:
+          - labels: '{}'
+            value: 1
+
+  - name: reject partial disk forecasts and stale replicas
+    interval: 15s
+    input_series:
+      - series: 'agent_disk_free_bytes{target="data",service_instance_id="gone"}'
+        values: '1000000-200x100'
+      - series: 'agent_disk_total_bytes{target="data",service_instance_id="gone"}'
+        values: '10000000+0x100'
+    promql_expr_test:
+      - expr: 'ALERTS{alertname="DiskFillingFast"}'
+        eval_time: 20m
+        exp_samples: []
+      - expr: 'ALERTS{alertname="LowDiskSpace",service_instance_id="gone"}'
+        eval_time: 28m
+        exp_samples: []

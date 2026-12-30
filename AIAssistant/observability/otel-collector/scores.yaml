@@ -1,0 +1,57 @@
+# Scores require native HTTP schemas. This pipeline never forwards trace content.
+processors:
+  filter/generation:
+    error_mode: propagate
+    traces:
+      span:
+        - 'not IsMatch(name, "^agent[.]llm[.]")'
+        - 'attributes["agent.ai.first_token"] == nil and attributes["agent.ai.cost"] == nil'
+  filter/scored:
+    error_mode: propagate
+    traces:
+      span:
+        - 'name != "agent.session" and name != "agent.resume"'
+        - 'not IsDouble(attributes["agent.ai.plan_completion"])'
+  transform/scored:
+    error_mode: propagate
+    trace_statements:
+      - context: span
+        statements:
+          - keep_keys(resource.attributes, [])
+          - keep_keys(instrumentation_scope.attributes, [])
+          - set(instrumentation_scope.version, "")
+          - set(instrumentation_scope.schema_url, "")
+          - set(resource.schema_url, "")
+          - set(trace_state, "")
+          - set(status.message, "")
+          - keep_keys(attributes, ["agent.ai.plan_completion"])
+  batch/scored:
+    send_batch_size: 1
+    send_batch_max_size: 1
+    timeout: 1s
+
+exporters:
+  otlphttp/langfuse_scores: &scores
+    endpoint: http://score-relay:8091/langfuse
+    encoding: json
+    compression: none
+    timeout: 12s
+    sending_queue: {enabled: true, num_consumers: 2, queue_size: 1024}
+    retry_on_failure: {enabled: true, initial_interval: 3s, max_interval: 30s, max_elapsed_time: 300s}
+  otlphttp/generation:
+    <<: *scores
+    endpoint: http://score-relay:8091/generation
+  otlphttp/langsmith_scores:
+    <<: *scores
+    endpoint: http://score-relay:8091/langsmith
+
+service:
+  pipelines:
+    traces/generation:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/agent_only, filter/generation, transform/scored, batch/scored]
+      exporters: [otlphttp/generation]
+    traces/scores:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/agent_only, filter/scored, transform/scored, batch/scored]
+      exporters: [otlphttp/langfuse_scores, otlphttp/langsmith_scores]

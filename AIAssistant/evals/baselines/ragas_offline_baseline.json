@@ -1,0 +1,584 @@
+{
+  "frameworks": {
+    "ragas": "0.4.3"
+  },
+  "judge_mode": "none (offline)",
+  "config": {
+    "relevancy_strictness": 3,
+    "embedding_model": null
+  },
+  "total": 30,
+  "metrics_status": {
+    "context_precision": "measured",
+    "context_recall": "measured",
+    "faithfulness": "skipped (no judge LLM configured)",
+    "response_relevancy": "skipped (no judge LLM configured)",
+    "answer_correctness": "skipped (no judge LLM configured)"
+  },
+  "mean_context_precision": 0.9916666666666667,
+  "mean_context_recall": 1.0,
+  "mean_faithfulness": null,
+  "mean_response_relevancy": null,
+  "mean_answer_correctness": null,
+  "by_lang": {
+    "en": {
+      "count": 15,
+      "mean_context_precision": 0.9833333333333333,
+      "mean_context_recall": 1.0,
+      "mean_faithfulness": null,
+      "mean_response_relevancy": null,
+      "mean_answer_correctness": null
+    },
+    "vi": {
+      "count": 15,
+      "mean_context_precision": 1.0,
+      "mean_context_recall": 1.0,
+      "mean_faithfulness": null,
+      "mean_response_relevancy": null,
+      "mean_answer_correctness": null
+    }
+  },
+  "thresholds": {
+    "context_precision": 0.9,
+    "context_recall": 0.95,
+    "faithfulness": 0.85,
+    "response_relevancy": 0.8,
+    "answer_correctness": 0.75,
+    "slice_precision": 0.85,
+    "slice_recall": 0.9,
+    "require_judge": false
+  },
+  "cases": [
+    {
+      "name": "vi_auth_loopback_tokens",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_rag_cache_sealed",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_approval_grant_single_use",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        2,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1,
+        2
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_noise_filtered_by_threshold",
+      "lang": "en",
+      "retrieved_ids": [
+        1,
+        2
+      ],
+      "reference_ids": [
+        1,
+        2
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_memory_tenant_isolation",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_web_search_untrusted_boundary",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        3,
+        1,
+        2
+      ],
+      "reference_ids": [
+        0,
+        1,
+        2
+      ],
+      "context_precision": 0.75,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_rag_rrf_weights",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_tool_execution_single_gateway",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_supervisor_unknown_tool",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_mcp_bearer_isolation",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_eval_honesty_contract",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_deepeval_hallucination_direction",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_secret_vault_fail_closed",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_pii_scrubbing_outbound",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_plugin_abi_fingerprint",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_qt_blocking_run_contract",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_chat_role_enum",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_appcore_pch_split",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_reconstruction_lock_order",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_password_policy_reset",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_baseline_regression_flag",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_user_manager_segregation",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_ai_model_load_service",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_session_concurrency_limit",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_telegram_adapter_notification",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_eval_embedding_isotropy",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_plugin_widget_ownership",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_service_registry_readonly",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "vi_offline_build_knobs",
+      "lang": "vi",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    },
+    {
+      "name": "en_qt_kit_vs_vcpkg",
+      "lang": "en",
+      "retrieved_ids": [
+        0,
+        1
+      ],
+      "reference_ids": [
+        0,
+        1
+      ],
+      "context_precision": 1.0,
+      "context_recall": 1.0,
+      "faithfulness": null,
+      "response_relevancy": null,
+      "answer_correctness": null
+    }
+  ],
+  "negative_controls": [
+    {
+      "name": "neg_unfaithful_hallucination",
+      "kind": "faithfulness",
+      "status": "skipped",
+      "passed": null
+    },
+    {
+      "name": "neg_irrelevant_response",
+      "kind": "relevancy",
+      "status": "skipped",
+      "passed": null
+    }
+  ],
+  "passed": true,
+  "failures": []
+}
